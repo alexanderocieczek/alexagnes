@@ -1,0 +1,5 @@
+Third-party code and fonts used by the game:
+- three.js r159, MIT licence, https://threejs.org
+- PeerJS 1.5.5, MIT licence, https://peerjs.com
+- qrcode-generator 1.4.4 by Kazuhiko Arase, MIT licence
+- Rozha One and Mukta fonts, SIL Open Font License 1.1

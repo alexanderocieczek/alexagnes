@@ -1,0 +1,18 @@
+/* The photo on the rider: a soft-edged patch that follows the shape of the head */
+const FACE3=(()=>{
+ let G_=null;function geo_(){if(G_)return G_;const n=20,m=24,P=[],U=[],I=[],N_=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n*2-1,v=j/m*2-1,r=min(1,hypot(u,v)),a=atan2(v,u),q=hypot(u,v)>1?1/hypot(u,v):1,x=u*q*.128,y=v*q*.165,c=sqrt(max(0,1-(x/.142)**2-(y/.205)**2));let z=.035+.145*c;z+=.044*exp(-(x*x)/.0011-((y+.012)**2)/.0022);const tp=y+.826-.925;if(tp>0)z-=tp*1.5;P.push(x,y+.826,z+.012);U.push(.5+u*q*.5,.5+v*q*.5)}
+  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;I.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return G_=g}
+ /* feather the edge */
+ function load(url,cb){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=192;c.height=244;const x=c.getContext('2d');x.drawImage(i,0,0,192,244);x.globalCompositeOperation='destination-in';x.translate(96,122);x.scale(1,122/96);const g=x.createRadialGradient(0,0,66,0,0,95);g.addColorStop(0,'#000f');g.addColorStop(.72,'#000d');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(-96,-96,192,192);cb(c)};i.onerror=()=>{};i.src=url}
+ function off(R){if(!R.photo)return;R.B.hd.remove(R.photo);R.photo.material.map.dispose();R.photo.material.dispose();R.photo=null;R.pi=null;R.face.visible=true;R.B.mo.scale.setScalar(1);R.B.hd.scale.setScalar(1.2)}
+ function put(R,c,mo){if(R.pi===c&&R.photo){R.B.mo.scale.setScalar(mo?1:.001);return}off(R);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(geo_(),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.75,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,emissive:'#fff',emissiveMap:t,emissiveIntensity:.10})),h=R.B.hd.userData.r;m.position.set(-h[0],-h[1],-h[2]);m.renderOrder=1;R.B.hd.add(m);R.photo=m;R.pi=c;R.face.visible=false;R.B.mo.scale.setScalar(mo?1:.001);R.B.hd.scale.setScalar(1.55)}
+ /* who wears which photo this round */
+ let mine=null,mo=store.get('facemo',false);const net={};
+ function dress(){for(const e of E){const R=e.m?.R;if(!R)continue;if(e.pad)e.o.photo?put(R,e.o.photo,e.o.fm):off(R);else if(e.net)net[e.net]?.c?put(R,net[e.net].c,net[e.net].mo):off(R);else if(e==me)mine?put(R,mine,mo):off(R);else off(R)}if(mine&&flyM&&!PADS.on)put(flyM,mine,mo);else if(flyM)me?.o.photo?put(flyM,me.o.photo,me.o.fm):off(flyM)}
+ function show_(){const has=!!mine;$('facepv').hidden=$('facemo').hidden=$('facedel').hidden=!has;$('faceadd').textContent=has?'New selfie':'Take a selfie';$('facemo').setAttribute('aria-pressed',mo);if(has){const x=$('facepv').getContext('2d');x.clearRect(0,0,80,98);x.drawImage(mine,0,0,80,98)}}
+ function set(d){if(!d){store.set('face',null);store.set('faces',null);mine=null;dress();show_();return}store.set('face',d.big);store.set('faces',d.small);load(d.big,c=>{mine=c;dress();show_();NET.face?.()})}
+ /* a selfie: new, the last one again, or none for now */
+ function take(r){if(r&&r!='last')return set(r);if(r===null){mine=null;dress();show_();NET.face?.();return}if(!mine){const f=store.get('face',null);if(f)load(f,c=>{mine=c;dress();show_();NET.face?.()})}}
+ function boot(){$('faceadd').onclick=async()=>take(await SELFIE.ask());$('facedel').onclick=()=>set(null);$('facemo').onclick=()=>{mo=!mo;store.set('facemo',mo);dress();show_()};const f=store.get('face',null);if(typeof f=='string'&&f.startsWith('data:image/'))load(f,c=>{mine=c;dress();show_()});show_()}
+ return {load,put,off,dress,boot,set,take,net,get big(){return store.get('face',null)},get mo(){return mo},get has(){return !!mine}}
+})();

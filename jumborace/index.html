@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jumbo Grand Prix</title>
+<meta name="description" content="Race elephants through Rajasthan with your friends. Play on your phone, or on a big screen with phones as controllers.">
+<meta name="theme-color" content="#3a0b22">
+<meta property="og:title" content="Jumbo Grand Prix">
+<meta property="og:description" content="Race me on an elephant. Your selfie goes on the rider.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexagnes.com/jumborace/">
+<meta property="og:image" content="https://alexagnes.com/jumborace/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="f/rozha.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Rozha One";font-weight:400;font-display:swap;src:url(f/rozha.woff2) format("woff2");unicode-range:U+0, U+D, U+20-7E, U+A0-A9, U+AB-AC, U+AE-B9, U+BB-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:"Rozha One";font-weight:400;font-display:swap;src:url(f/rozha-ext.woff2) format("woff2");unicode-range:U+0, U+D, U+20, U+A0, U+100-107, U+10A-123, U+125-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+192, U+1FC-1FF, U+218-219, U+2C7, U+2DD, U+1E80-1E85, U+1EF2-1EF3, U+2020, U+20B9, U+2113}
+@font-face{font-family:"Mukta";font-weight:500;font-display:swap;src:url(f/mukta-500.woff2) format("woff2");unicode-range:U+0, U+D, U+20-7E, U+A0-A9, U+AB-AC, U+AE-B9, U+BB-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:"Mukta";font-weight:500;font-display:swap;src:url(f/mukta-500-ext.woff2) format("woff2");unicode-range:U+0, U+D, U+20, U+A0, U+100-107, U+10A-123, U+125-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+192, U+1FC-1FF, U+218-219, U+2C7, U+2DD, U+1E80-1E85, U+1EF2-1EF3, U+2020, U+20B9, U+2113}
+@font-face{font-family:"Mukta";font-weight:700;font-display:swap;src:url(f/mukta-700.woff2) format("woff2");unicode-range:U+0, U+D, U+20-7E, U+A0-A9, U+AB-AC, U+AE-B9, U+BB-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:"Mukta";font-weight:700;font-display:swap;src:url(f/mukta-700-ext.woff2) format("woff2");unicode-range:U+0, U+D, U+20, U+A0, U+100-107, U+10A-123, U+125-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+192, U+1FC-1FF, U+218-219, U+2C7, U+2DD, U+1E80-1E85, U+1EF2-1EF3, U+2020, U+20B9, U+2113}
+:root{color-scheme:light;--ink:#3a0b22;--ivory:#fff1d6;--gold:#ffb21a;--pink:#e0205c;--teal:#0f8f8a;--sand:#f3d9ab}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#3f78bd,#f3cf9a 62%,#b9743e 63%);color:var(--ink);font:500 17px/1.4 Mukta,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,.big,.go{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}.sheet :focus-visible{outline-color:var(--teal)}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.go{font-size:25px;padding:14px 34px 12px;border-radius:999px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #a85f08}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a85f08}.go:disabled{cursor:default}
+.alt{border-radius:999px;padding:0 24px;font-weight:700;background:#fff1d626;color:var(--ivory)}
+.sheet .alt{background:var(--sand);color:var(--ink)}
+.sheet{position:fixed;background:var(--ivory);border-radius:24px;box-shadow:0 18px 50px #2a081880,inset 0 0 0 5px var(--ivory),inset 0 0 0 7px #d9a24a;padding:26px;overflow-y:auto;max-height:calc(100% - 28px);touch-action:pan-y}
+kbd{font:700 14px Mukta,sans-serif;background:var(--ink);color:var(--ivory);border-radius:6px;padding:2px 8px;margin-left:6px}kbd+kbd{margin-left:0}kbd:first-child{margin-left:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.aspad>*:not(#pad):not(script):not(#crop):not(#selfie){display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Race view"></canvas>
+
+<style>
+#attract{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(18px,5vw,64px);color:var(--ivory);background:linear-gradient(12deg,#2a0818d9,#2a081866 34%,#2a081800 58%)}
+#attract h1{font-size:clamp(52px,10.5vw,124px);line-height:.88;max-width:6.2em;text-shadow:0 4px 30px #2a081880}
+#sub{font-size:clamp(17px,2vw,21px);margin:16px 0 22px;max-width:31em;text-shadow:0 1px 10px #2a0818}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#load{width:240px;height:6px;border-radius:3px;background:#fff1d640;margin-top:18px;overflow:hidden}#bar{height:100%;background:var(--gold);transform:scaleX(.05);transform-origin:0 50%;transition:transform .3s}
+</style>
+<style>
+#where{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.ch{display:grid;gap:4px;align-content:start;text-align:left;border-radius:22px;padding:15px 24px 13px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #a85f08;width:300px}.ch b{font:400 26px/1.05 "Rozha One",Georgia,serif}.ch span{font-size:16px;line-height:1.25}.ch.two_{background:var(--ivory);box-shadow:0 5px 0 #b98a4e}.ch:active{transform:translateY(4px);box-shadow:0 1px 0 #a85f08}.ch.busy{opacity:.62;cursor:progress}
+@media(max-width:700px){#where{width:100%;flex-direction:column}.ch{width:100%}#attract h1{font-size:clamp(50px,17vw,84px)}}
+@media(max-height:480px){#attract h1{font-size:52px}#sub{margin:8px 0 10px}#where{flex-wrap:nowrap}.ch{padding:10px 18px 9px}.ch b{font-size:21px}.ch span{font-size:14px}#attract{padding:14px max(20px,env(safe-area-inset-left))}}
+#attract .row{gap:10px}@media(min-width:901px){#attract .row,#sub{max-width:calc(100vw - clamp(18px,5vw,64px) - 360px)}}#today{position:absolute;right:clamp(18px,4vw,48px);bottom:clamp(18px,5vw,64px);width:290px;padding:16px 20px;background:#3a0b22d9;border-radius:20px;box-shadow:inset 0 0 0 1.5px #ffce6a66}
+#today h2{font-size:24px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}#tasks{list-style:none;margin:8px 0 0;padding:0;font-size:16px;line-height:1.35}#tasks li{padding:5px 0 5px 26px;position:relative}#tasks li::before{content:"";position:absolute;left:0;top:8px;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffce6a}#tasks li.ok{opacity:.65}#tasks li.ok::before{background:var(--gold)}
+.coin{font:700 16px Mukta,sans-serif;color:var(--gold);white-space:nowrap}.sheet .coin{color:#a02a10}
+@media(max-width:900px){#today{display:none}}
+</style>
+<main id="attract">
+  <h1>Jumbo Grand Prix</h1>
+  <p id="sub">Quick, silly games with a new twist every time. One elephant, one stick, and it hits back.</p>
+  <div id="where"><button class="ch" id="ride" disabled><b id="rideT">Play here</b><span id="rideS"></span></button><button class="ch two_" id="phones"><b id="phoT">Use phones as controllers</b><span id="phoS">This is the big screen. Up to four friends join with their phones</span></button></div>
+  <div class="row"><button class="alt" id="pickg" disabled>Pick a game</button><button class="alt" id="stable" disabled>The stable</button></div>
+  <div id="load"><div id="bar"></div></div>
+  <section id="today"><h2>Today <span class="coin"><span class="coins">0</span> coins</span></h2><ul id="tasks"></ul></section>
+</main>
+
+<style>
+#menu,#games,#friends,#pads{left:clamp(12px,3vw,40px);top:50%;transform:translateY(-50%);width:min(430px,calc(100% - 24px));padding:22px 24px}
+#menu h2,#games h2,#friends h2,#pads h2{font-size:34px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+fieldset{border:0;padding:0;margin:0 0 11px}legend{padding:0;font-weight:700;margin-bottom:4px}
+.pick{display:grid;gap:7px}
+.pick label{display:grid;grid-template-columns:1fr 124px;gap:12px;align-items:center;padding:7px 14px;border-radius:14px;background:var(--sand);cursor:pointer}
+.pick b{font:400 21px/1.1 "Rozha One",Georgia,serif;display:block}.pick small{font-size:15px}
+.pick label:has(:checked),.seg label:has(:checked){background:var(--ink);color:var(--ivory)}
+label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+label input{position:absolute;opacity:0;pointer-events:none}
+.st{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:14px;line-height:1.25;align-items:center}
+.st i{height:6px;border-radius:3px;background:#3a0b222e;overflow:hidden}.pick label:has(:checked) i{background:#fff1d633}
+.st i::before{content:"";display:block;height:100%;width:var(--v);background:var(--pink);border-radius:3px}.pick label:has(:checked) i::before{background:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sand);border-radius:14px;padding:4px}
+.seg label{text-align:center;padding:8px 2px;border-radius:11px;cursor:pointer;white-space:nowrap}
+#menu .row .go,#games .row .go,#friends .row .go,#pads .row .go{flex:1}
+.pick label{position:relative}.pick label.lock{background:#efe2c6}.pick em{position:absolute;left:14px;right:auto;font:700 14px Mukta,sans-serif}.pick label b{padding-right:4px}.pick label.lock b{display:inline}.pick label.lock em{position:static;margin-left:8px;color:#a02a10}.pick label.lock small{display:block}
+#gpick label{grid-template-columns:1fr}#tpick{display:flex;flex-wrap:wrap;gap:6px}#tpick label,.it{background:var(--sand);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:16px}#tpick label:has(:checked),.it[aria-pressed=true]{background:var(--ink);color:var(--ivory)}
+#ward h3{font:700 15px Mukta,sans-serif;margin:10px 0 5px}.wr>div{display:flex;flex-wrap:wrap;gap:6px}.it{min-height:40px;box-shadow:inset 0 0 0 1.5px #d9a24a88;background:transparent}.it.own{background:var(--sand);box-shadow:none}.it[aria-pressed=true]{background:var(--ink)}.it b{margin-left:8px;color:#a02a10}.it[aria-pressed=true] b{color:var(--gold)}
+#facebox{display:flex;gap:12px;align-items:center}#facepv{width:62px;height:76px;border-radius:50%}.fb{display:flex;flex-wrap:wrap;gap:6px}.sm{font-size:14px;line-height:1.3;margin:7px 0 0}#wsay{min-height:24px;margin:8px 0 0;font-weight:700}#menu .row,#games .row,#friends .row,#pads .row{position:sticky;bottom:-22px;background:var(--ivory);padding:10px 0 14px;margin:6px 0 -14px}
+#menu #tasks2{margin:0}
+#keys{font-size:15px;line-height:1.9;margin:12px 0 0}#best{font-size:15px;margin:2px 0 0}#best:empty{display:none}
+@media(max-width:640px){#menu{left:12px;top:auto;bottom:14px;transform:none;padding:16px;max-height:70%}#menu h2{font-size:27px;margin-bottom:8px}.pick{grid-template-columns:repeat(3,1fr)}.pick label{grid-template-columns:1fr;padding:9px 10px}.pick .st{display:none}.pick b{font-size:18px}.pick small{font-size:14px;line-height:1.2;display:block}.seg label{padding:7px 2px;font-size:15px}.two{gap:0 8px}}
+@media(max-width:380px){.two{grid-template-columns:1fr}}
+</style>
+<section id="menu" class="sheet" hidden>
+  <h2>The stable <span class="coin"><span class="coins">0</span> coins</span></h2>
+  <fieldset><legend>Your face on the rider</legend><div id="facebox"><canvas id="facepv" width="80" height="98" hidden aria-label="Your photo"></canvas><div class="fb"><button class="it own" id="faceadd">Take a selfie</button><button class="it" id="facemo" hidden aria-pressed="false">Add the moustache</button><button class="it" id="facedel" hidden>Remove</button></div></div><p class="sm">It stays on this device. Only the riders in your party see it.</p></fieldset>
+  <fieldset><legend>Your elephant</legend><div class="pick" id="pick"></div></fieldset>
+  <p id="wsay" role="status"></p>
+  <div id="ward"></div>
+  <div class="row"><button class="go" id="back">Done</button></div>
+</section>
+<section id="games" class="sheet" hidden>
+  <h2>Pick a game</h2>
+  <fieldset><legend>Game</legend><div class="pick" id="gpick"></div></fieldset>
+  <fieldset id="twf"><legend>Twist</legend><div id="tpick"></div></fieldset>
+  <fieldset id="lapf"><legend>Race</legend><div class="seg" id="laps"><label><input type="radio" name="l" id="l1" value="1">1 lap</label><label><input type="radio" name="l" id="l3" value="3">3 laps</label></div></fieldset>
+  <fieldset><legend>Rivals</legend><div class="seg" id="diff"><label><input type="radio" name="d" id="d0" value="0">Easy</label><label><input type="radio" name="d" id="d1" value="1">Normal</label><label><input type="radio" name="d" id="d2" value="2">Hard</label></div></fieldset>
+  <fieldset><legend>Graphics</legend><div class="seg" id="gfx"><label><input type="radio" name="g" id="g0" value="0">Auto</label><label><input type="radio" name="g" id="g1" value="1">High</label><label><input type="radio" name="g" id="g2" value="2">Low</label></div></fieldset>
+  <p id="best"></p><p id="keys"></p>
+  <div class="row"><button class="go" id="go">Play</button><button class="alt" id="back2">Back</button></div>
+</section>
+<style>
+#riders{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#riders li{background:var(--sand);border-radius:14px;padding:9px 14px;display:flex;justify-content:space-between;gap:10px}#riders li img{width:32px;height:40px;border-radius:50%;object-fit:cover;margin:-4px 0}#riders li{align-items:center}#riders li b{margin-right:auto}#riders li.none{background:transparent;box-shadow:inset 0 0 0 1.5px #d9a24a88}
+.nm{width:100%;font:700 18px Mukta,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid #d9a24a;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}#fsay{margin:0 0 12px}#inv{width:100%;margin-bottom:8px;box-shadow:inset 0 0 0 2px #d9a24a;min-height:50px}#fjoin{width:100%;margin-bottom:16px}#invq{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;margin-bottom:4px}#invq p{margin:0;font-size:16px;line-height:1.3}#fqr{width:110px;height:110px;border-radius:12px;image-rendering:pixelated;background:#fff}
+@media(max-height:480px){#friends{width:min(720px,calc(100% - 24px));padding:16px 22px}#friends h2{font-size:26px;margin-bottom:4px}#fsay{margin-bottom:6px;font-size:15px}#fon{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#fon fieldset{grid-area:1/1;margin-bottom:8px}#riders{grid-area:2/1/4/2;gap:4px;margin-bottom:0}#riders li{padding:5px 12px}#fon legend{display:none}#inv{grid-area:1/2}#invq{grid-area:2/2}#friends .row{bottom:-16px;padding:8px 0 10px}#friends .go{padding:10px 24px 8px}}
+</style>
+<style>
+#pads .q{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;margin-bottom:12px}#qr{width:190px;height:190px;border-radius:14px;image-rendering:pixelated;background:#fff}#pcode{font:400 40px/1 "Rozha One",Georgia,serif;letter-spacing:.06em;user-select:text;-webkit-user-select:text}#psay{margin:0 0 6px;font-size:16px}
+#plist{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}#plist li{border-radius:14px;padding:9px 14px;background:var(--c);color:#fff;display:grid;text-shadow:0 1px 3px #0006}#plist li span{font-size:14px}#plist li{grid-template-columns:auto 1fr;gap:0 10px;align-items:center}#plist li b,#plist li span{grid-column:2}#plist li img{grid-column:1;grid-row:1/3;width:34px;height:42px;border-radius:50%;object-fit:cover}#plist li.none{grid-template-columns:1fr}#plist li.none{background:transparent;color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1.5px #d9a24a88;min-height:58px;align-content:center}
+#kbj{width:100%;margin-bottom:4px}
+#phud{position:fixed;inset:0;pointer-events:none;color:var(--ivory);overflow:hidden}.pv{position:absolute}#phud.split .pv{box-shadow:inset 0 0 0 4px var(--c)}
+.pc{position:absolute;left:14px;top:14px;display:grid;gap:3px;background:#3a0b22d9;border-left:7px solid var(--c);border-radius:14px;padding:8px 16px 10px 12px;min-width:180px}.pc b{font-size:16px}.pb{font-size:34px}.pl{font-size:15px;min-height:21px}.pc i{display:block;height:9px;border-radius:5px;background:#fff1d62e;position:relative;overflow:hidden;margin-top:2px}.pc i s{position:absolute;inset:0;transform-origin:0 50%;background:#fff}.pc i u{position:absolute;left:6%;width:29%;top:0;bottom:0;background:#22b57a}.pc .b2 s{background:#ff8a1a}
+#phud.one{display:flex;gap:10px;align-items:flex-end;justify-content:center;padding:0 14px 14px}#phud.one[hidden]{display:none}#phud.one .pv,#phud.one .pc{position:static}#phud.one .pc{min-width:200px}#phud.one .pt{display:none}#ptop{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:34px;background:#3a0b22d9;border-radius:16px;padding:8px 22px}#ptop:empty,#phud.split #ptop{display:none}
+.pt,#pmsg{position:absolute;left:0;right:0;top:26%;text-align:center;font-size:clamp(26px,4vw,52px);opacity:0;text-shadow:0 3px 0 #3a0b22,0 0 16px #3a0b22}.pt,#pmsg{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.pt.on,#pmsg.on{animation:pop var(--d,.9s) both}
+#phud .tag{color:#fff}.pv.board{background:#3a0b22;padding:4% 7%;display:grid;align-content:center;gap:5px;box-shadow:none!important}.board h3{font-size:clamp(22px,2.6vw,40px);margin:0 0 6px}.board p{margin:0;padding:5px 14px;border-radius:10px;display:flex;gap:12px;font-size:clamp(15px,1.4vw,22px);background:#fff1d614}.board p span{margin-left:auto;font-variant-numeric:tabular-nums}.board p.me{background:var(--c)}
+</style>
+<section id="pads" class="sheet" hidden>
+  <h2>This is the big screen</h2>
+  <div class="q"><canvas id="qr" width="190" height="190" role="img" aria-label="Code to scan with a phone"></canvas><div><p id="psay" role="status"></p><span>Code</span><div id="pcode"></div></div></div>
+  <ul id="plist"></ul>
+  <button class="alt" id="kbj">Add this keyboard</button>
+  <div class="row"><button class="go" id="pgo" hidden>Start</button><button class="alt" id="pback">Back</button></div>
+</section>
+<div id="phud" hidden><div id="ptop" class="big"></div><div id="pmsg" class="big"></div></div>
+<section id="friends" class="sheet" hidden>
+  <h2 id="fh">Who is riding?</h2>
+  <p id="fsay" role="status"></p>
+  <div id="fgate" hidden><fieldset><legend><label for="gnick">Your name</label></legend><input id="gnick" class="nm" maxlength="14" autocomplete="off" spellcheck="false"></fieldset><button class="go" id="fjoin">Take a selfie and join</button></div>
+  <div id="fon"><fieldset><legend><label for="nick">Your name</label></legend><input id="nick" class="nm" maxlength="14" autocomplete="off" spellcheck="false"></fieldset>
+  <ul id="riders"></ul>
+  <button class="alt" id="inv">Add friends</button><div id="invq" hidden><canvas id="fqr" width="150" height="150" role="img" aria-label="Code to scan with a phone"></canvas><p>Friends next to you can scan this with their phone camera.</p></div></div>
+  <div class="row"><button class="go" id="fgo" hidden>Start</button><button class="alt" id="fback">Back</button></div>
+</section>
+
+<style>
+#wheel{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:18px;text-align:center;color:var(--ivory);background:radial-gradient(120% 90% at 50% 50%,#3a0b22e6,#3a0b2299 45%,#3a0b2233 75%);cursor:pointer}
+#wheel p{margin:0}#wr{font-weight:700;font-size:20px}
+.reel{overflow:hidden;width:min(900px,94vw)}.reel ul{list-style:none;margin:0;padding:0;will-change:transform}.reel li{display:grid;place-items:center;font-family:"Rozha One",Georgia,serif;white-space:nowrap}
+#re1{height:clamp(70px,13vw,132px)}#re1 li{height:clamp(70px,13vw,132px);font-size:clamp(44px,9.4vw,104px);line-height:1}#re2{height:clamp(46px,7vw,72px);color:var(--gold)}#re2 li{height:clamp(46px,7vw,72px);font-size:clamp(28px,5vw,50px);line-height:1}
+#wd{font-size:clamp(18px,2.2vw,22px);max-width:32em;min-height:3em;opacity:0;transition:opacity .25s}#wd.on{opacity:1}
+#replay{position:fixed;inset:0;color:var(--ivory);pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+#replay::before,#replay::after{content:"";width:100%;height:9vh;background:#1c0510}#rl{position:absolute;left:0;right:0;bottom:12vh;font-size:clamp(34px,6.4vw,74px);padding:0 16px;text-shadow:0 3px 0 #3a0b22,0 0 26px #3a0b22;margin:0}#rs{position:absolute;right:20px;top:calc(9vh + 12px);font-weight:700;text-shadow:0 1px 6px #1c0510}
+#clipbox{position:fixed;inset:0;background:#2a0818;display:grid;place-items:center}#rc{height:min(92vh,160vw);aspect-ratio:9/16;border-radius:18px;background:#000}
+</style>
+<section id="wheel" hidden><p id="wr"></p><div class="reel" id="re1"><ul id="r1"></ul></div><div class="reel" id="re2"><ul id="r2"></ul></div><p id="wd"></p></section>
+<section id="replay" hidden><p id="rs">Slow motion</p><p id="rl" class="big"></p></section>
+<div id="clipbox" hidden><canvas id="rc" width="720" height="1280" aria-label="Recording your video"></canvas></div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:var(--ivory);overflow:hidden}
+.flo{position:absolute;left:0;top:0;font:400 25px/1 "Rozha One",Georgia,serif;color:#fff1d6;text-shadow:0 2px 0 #3a0b22,0 0 8px #3a0b22;opacity:0;white-space:nowrap}.flo.mid{font-size:34px;color:#ffd23c}.flo.big{font-size:50px;color:#ff8f5a}
+#ptr{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px;opacity:0}#ptr path{fill:#ffd23c;stroke:#3a0b22;stroke-width:1.6}
+.tag{position:absolute;left:0;top:0;font-weight:700;background:#3a0b22cc;padding:1px 10px;border-radius:9px;opacity:0;white-space:nowrap}
+.noitem #slotw,.noitem #tu{display:none}#hud[data-m=bill] #pos .big{color:var(--gold)}#hud button{pointer-events:auto}
+.chip{background:#3a0b22d9;border-radius:16px;padding:9px 16px;box-shadow:inset 0 0 0 1.5px #ffce6a66}
+#pos{position:absolute;left:14px;top:14px}#pos .big{font-size:46px}#pos .big span{font-size:20px}#pos div+div{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.3}
+#gap{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-weight:700;white-space:nowrap}#gap.good{color:#9df2c8}#gap.bad{color:#ffb3a0}
+#map{position:absolute;right:14px;top:14px;width:150px;padding:8px}#map canvas{width:100%;display:block}
+#tools{position:absolute;right:14px;top:172px;display:flex;gap:8px}#tools button{background:#3a0b22d9;color:var(--ivory);border-radius:12px;padding:0 13px;font-size:15px;font-weight:700}
+#low{position:absolute;left:0;right:0;bottom:16px;display:grid;justify-items:center;gap:12px;padding:0 14px}
+#dash{display:flex;gap:10px;align-items:stretch;width:min(560px,100%)}
+#bars{flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:700}
+#hint,#how{grid-column:1/-1;margin:0;font-size:15px;text-align:center;line-height:1.3}
+#how kbd{background:var(--ivory);color:var(--ink)}#how{position:static;padding:8px 18px;line-height:1.9}
+.bar{height:18px;border-radius:9px;background:#fff1d62e;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0;transform-origin:0 50%;background:var(--gold);border-radius:9px}
+.bar u{position:absolute;left:6%;width:29%;top:0;bottom:0;background:#22b57a;border-inline:2px solid #fff}
+#boost i{z-index:1;top:5px;bottom:5px;border-radius:5px;background:#fff}
+#slot{width:84px;padding:6px;border-radius:16px;display:grid;place-items:center;position:relative;color:var(--ivory)}#slot svg{width:52px;height:52px}#slot.has{background:#6a1238e6;box-shadow:inset 0 0 0 2.5px var(--gold)}
+#slotw{position:relative;display:grid}#sk{position:absolute;right:-6px;top:-8px;margin:0;background:var(--gold);color:var(--ink)}
+#touch{display:none;width:100%;justify-content:space-between;align-items:flex-end}.touch #touch{display:flex}.touch #slotw{display:none}
+#touch div{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;width:min-content}#touch>div:last-child{width:154px;justify-content:flex-end}#touch>div:first-child{width:162px;flex:none}#tj,#tu{width:72px!important;height:58px!important}#ts{height:52px!important;width:162px!important}
+#touch button{width:76px;height:76px;border-radius:24px;background:#3a0b22d9;color:var(--ivory);touch-action:none;display:grid;place-items:center;font-weight:700;padding:0}
+#touch svg{width:36px;height:36px;fill:currentColor}#tu svg{width:46px!important;height:46px!important}
+#tw{width:106px!important;height:106px!important;border-radius:50%!important;background:var(--gold)!important;color:var(--ink)!important;font:400 23px "Rozha One",Georgia,serif!important;box-shadow:0 6px 0 #a85f08}
+#toast{position:absolute;left:12px;right:12px;top:21%;text-align:center;font-size:clamp(34px,6.5vw,66px);color:var(--ivory);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;opacity:0}
+#toast.on{animation:pop var(--d,.9s) both}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#splash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 22% 30%,var(--c) 0 11%,#0000 27%),radial-gradient(circle at 74% 22%,var(--c2) 0 9%,#0000 25%),radial-gradient(circle at 58% 66%,var(--c) 0 13%,#0000 31%),radial-gradient(circle at 12% 82%,var(--c2) 0 12%,#0000 28%),radial-gradient(circle at 92% 78%,var(--c) 0 13%,#0000 30%);animation:fade 3.2s both}
+@keyframes fade{0%{opacity:0}6%{opacity:.93}45%{opacity:.8}100%{opacity:0}}
+@media(max-width:640px){#pos .big{font-size:36px}#map{width:112px}#tools{top:160px}#pos{padding:8px 13px}#gap{top:112px;left:14px;transform:none;font-size:15px}.touch #how{display:none}}
+@media(max-height:480px){#map{width:104px}#tools{top:14px;right:132px}#low{bottom:10px}.touch #dash{position:absolute;bottom:4px;width:40%}#hint,#how{display:none}}
+</style>
+<div id="splash" hidden></div>
+<div id="hud" hidden>
+  <div id="pos" class="chip"><div class="big" id="place">6th</div><div id="lap"></div><div id="time">0:00.0</div></div>
+  <div id="gap" class="chip" hidden></div>
+  <div id="map" class="chip"><canvas id="mc" width="268" height="250"></canvas></div>
+  <div id="tools"><button id="road" hidden>Road</button><button id="mute">Sound on</button><button id="pause">Pause</button></div>
+  <svg id="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 18-8-4-8 4z"/></svg>
+  <div id="toast" class="big" role="status"></div>
+  <div id="low"><p id="how" class="chip"></p>
+    <div id="dash"><div id="slotw"><button id="slot" class="chip" aria-label="No item yet"></button><kbd id="sk">E</kbd></div><div id="bars" class="chip"><span>Boost</span><div class="bar" id="boost"><u></u><i></i></div><span>Temper</span><div class="bar" id="temper"><i></i></div><p id="hint">Whack again when the white bar shrinks into the green zone</p></div></div>
+    <div id="touch"><div><button id="ts">Skid</button><button id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw">Whack</button></div></div>
+  </div>
+</div>
+
+<style>
+#paused{left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 24px))}#paused h2,#end h2{font-size:38px}#paused p,#end p{margin:8px 0 12px}
+#end{left:clamp(12px,3vw,40px);top:50%;transform:translateY(-50%);width:min(430px,calc(100% - 24px))}
+@media(max-width:700px){#end{top:auto;bottom:14px;transform:none;left:12px;max-height:64%;padding:20px}#end h2{font-size:30px}#res li{padding:2px 12px!important}}
+#res{list-style:none;margin:0 0 8px;padding:0}#res li{display:grid;grid-template-columns:26px 1fr auto 46px;align-items:baseline;gap:0 8px;padding:4px 12px;border-radius:10px;font-variant-numeric:tabular-nums}#res li.me{background:var(--ink);color:var(--ivory);font-weight:700}
+.col{display:grid;gap:12px}.col .row>*{flex:1;padding:0 10px}#res b{text-align:right}#res li:not(:has(b:not(:empty))){grid-template-columns:26px 1fr auto 0}#res small{font-size:16px}#loot{display:flex;flex-wrap:wrap;gap:2px 14px;font-weight:500}#loot b{color:#a02a10}
+#cards h3{font:700 17px Mukta,sans-serif;margin:4px 0 7px}#cardl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#cardl button{position:relative;display:grid;gap:6px;align-content:start;justify-items:center;text-align:center;padding:10px 6px 9px;border-radius:16px;background:var(--gold);box-shadow:0 4px 0 #a85f08}#cardl button:active{transform:translateY(3px);box-shadow:0 1px 0 #a85f08}#cardl svg{width:44px;height:44px;background:var(--ivory);border-radius:12px;padding:5px}#cardl kbd{position:absolute;left:6px;top:6px;margin:0;font-size:12px;padding:1px 6px}#cardl b{font:400 18px/1.05 "Rozha One",Georgia,serif;display:block}#cardl small{font-size:14px;line-height:1.18;display:block;margin-top:3px}#cardl button:disabled{opacity:.4;box-shadow:none}#cardl button.on{background:var(--ink);color:var(--ivory);box-shadow:none}.touch #cardl kbd{display:none}
+.copy{width:100%;font:500 16px/1.35 Mukta,sans-serif;padding:10px;border-radius:12px;border:2px solid #d9a24a;background:#fff;color:var(--ink);resize:none;height:92px;user-select:text;-webkit-user-select:text}
+@media(max-height:720px),(max-width:700px){#res li{padding:1px 12px!important;font-size:15px}#end h2{font-size:28px}#end{padding:18px 20px}#end p{margin:5px 0 8px}}@media(max-width:700px){#end{max-height:72%}}
+</style>
+<section id="paused" class="sheet" hidden><h2>Paused</h2><p>The elephants are having a snack.</p><div class="col"><button class="go" id="resume">Keep racing</button><button class="alt" id="quit">Leave</button></div></section>
+<section id="end" class="sheet" hidden><h2 id="et"></h2><p id="es"></p><ol id="res"></ol><div id="cards" hidden><h3>Pick a power for the next round</h3><div id="cardl"></div></div><p id="loot"></p><div class="col"><button class="go" id="next">Next round</button><p id="waith" hidden>Waiting for the host to start the next one.</p><div class="row"><button class="alt" id="clip">Make a video</button><button class="alt" id="dare">Challenge a friend</button></div><div id="linkb" hidden><textarea id="link" class="copy" readonly aria-label="Challenge text"></textarea></div><div class="row"><button class="alt" id="again2">Watch again</button><button class="alt" id="quit2">Home</button></div></div></section>
+
+<script>
+/* the big screen choice works at once, while the game is still loading */
+const toPad=()=>{location.hash='#pad-';location.reload()};
+const POCKET=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700&&!/TV|Tizen|Web0S/i.test(navigator.userAgent);
+{const q=i=>document.getElementById(i);q('rideT').textContent=POCKET?'Play on this phone':'Play on this computer';q('rideS').textContent='Loading the elephants';if(POCKET){q('phoT').textContent='Play on a big screen';q('phoS').textContent='A TV or computer shows the race. This phone is the controller';q('phones').onclick=toPad}else q('phones').disabled=true}
+/* a phone that scans the code only needs the controller */
+(()=>{const pad=/^#pad(-|$)/.test(location.hash),l=pad?["js/store0.js","js/link.js","js/face.js","js/selfie.js","js/pad.js"]:["js/three.min.js", "a/models.js", "js/core.js", "js/rider.js", "js/actors.js", "js/world.js", "js/solid.js", "js/cloth.js", "js/town.js", "js/audio.js", "js/fx.js", "js/store.js", "js/qr.js", "js/link.js", "js/face.js", "js/selfie.js", "js/net.js", "js/pads.js", "js/face3.js", "js/modes.js", "js/moves.js", "js/ward.js", "js/replay.js", "js/show.js", "js/game.js"];if(pad)document.body.classList.add("aspad");for(const s of l){const e=document.createElement("script");e.src=s;e.async=false;document.body.append(e)}})();
+</script>
+</body>
+</html>
