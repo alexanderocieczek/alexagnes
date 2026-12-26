@@ -125,7 +125,7 @@ label input{position:absolute;opacity:0;pointer-events:none}
 #plist{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}#plist li{border-radius:14px;padding:9px 14px;background:var(--c);color:#fff;display:grid;text-shadow:0 1px 3px #0006}#plist li span{font-size:14px}#plist li{grid-template-columns:auto 1fr;gap:0 10px;align-items:center}#plist li b,#plist li span{grid-column:2}#plist li img{grid-column:1;grid-row:1/3;width:34px;height:42px;border-radius:50%;object-fit:cover}#plist li.none{grid-template-columns:1fr}#plist li.none{background:transparent;color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 1.5px #d9a24a88;min-height:58px;align-content:center}
 #kbj{width:100%;margin-bottom:4px}
 #phud{position:fixed;inset:0;pointer-events:none;color:var(--ivory);overflow:hidden}.pv{position:absolute}#phud.split .pv{box-shadow:inset 0 0 0 4px var(--c)}
-.pc{position:absolute;left:14px;top:14px;display:grid;gap:3px;background:#3a0b22d9;border-left:7px solid var(--c);border-radius:14px;padding:8px 16px 10px 12px;min-width:180px}.pc b{font-size:16px}.pb{font-size:34px}.pl{font-size:15px;min-height:21px}.pc i{display:block;height:9px;border-radius:5px;background:#fff1d62e;position:relative;overflow:hidden;margin-top:2px}.pc i s{position:absolute;inset:0;transform-origin:0 50%;background:#fff}.pc i u{position:absolute;left:6%;width:29%;top:0;bottom:0;background:#22b57a}.pc .b2 s{background:#ff8a1a}
+.pc{position:absolute;left:14px;top:14px;display:grid;gap:3px;background:#3a0b22d9;border-left:7px solid var(--c);border-radius:14px;padding:8px 16px 10px 12px;min-width:180px}.pc b{font-size:16px}.pb{font-size:34px}.pl{font-size:15px;min-height:21px}.pc i{display:block;height:9px;border-radius:5px;background:#fff1d62e;position:relative;overflow:hidden;margin-top:2px}.pc i s{position:absolute;inset:0;transform-origin:0 50%;background:#fff}.pc i u{position:absolute;left:4%;width:38%;top:0;bottom:0;background:#22b57a}.pc .b2 s{background:#ff8a1a}
 #phud.one{display:flex;gap:10px;align-items:flex-end;justify-content:center;padding:0 14px 14px}#phud.one[hidden]{display:none}#phud.one .pv,#phud.one .pc{position:static}#phud.one .pc{min-width:200px}#phud.one .pt{display:none}#ptop{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:34px;background:#3a0b22d9;border-radius:16px;padding:8px 22px}#ptop:empty,#phud.split #ptop{display:none}
 .pt,#pmsg{position:absolute;left:0;right:0;top:26%;text-align:center;font-size:clamp(26px,4vw,52px);opacity:0;text-shadow:0 3px 0 #3a0b22,0 0 16px #3a0b22}.pt,#pmsg{-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.pt.on,#pmsg.on{animation:pop var(--d,.9s) both}
 #phud .tag{color:#fff}.pv.board{background:#3a0b22;padding:4% 7%;display:grid;align-content:center;gap:5px;box-shadow:none!important}.board h3{font-size:clamp(22px,2.6vw,40px);margin:0 0 6px}.board p{margin:0;padding:5px 14px;border-radius:10px;display:flex;gap:12px;font-size:clamp(15px,1.4vw,22px);background:#fff1d614}.board p span{margin-left:auto;font-variant-numeric:tabular-nums}.board p.me{background:var(--c)}
@@ -176,11 +176,11 @@ label input{position:absolute;opacity:0;pointer-events:none}
 #low{position:absolute;left:0;right:0;bottom:16px;display:grid;justify-items:center;gap:12px;padding:0 14px}
 #dash{display:flex;gap:10px;align-items:stretch;width:min(560px,100%)}
 #bars{flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:700}
-#hint,#how{grid-column:1/-1;margin:0;font-size:15px;text-align:center;line-height:1.3}
+#hint,#how{margin:0;font-size:15px;text-align:center;line-height:1.3;font-weight:700}#hint{padding:6px 16px}body:not(.touch) #how:not([hidden])+#hint{display:none}
 #how kbd{background:var(--ivory);color:var(--ink)}#how{position:static;padding:8px 18px;line-height:1.9}
 .bar{height:18px;border-radius:9px;background:#fff1d62e;overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0;transform-origin:0 50%;background:var(--gold);border-radius:9px}
-.bar u{position:absolute;left:6%;width:29%;top:0;bottom:0;background:#22b57a;border-inline:2px solid #fff}
+.bar u{position:absolute;left:4%;width:38%;top:0;bottom:0;background:#22b57a;border-inline:2px solid #fff}
 #boost i{z-index:1;top:5px;bottom:5px;border-radius:5px;background:#fff}
 #slot{width:84px;padding:6px;border-radius:16px;display:grid;place-items:center;position:relative;color:var(--ivory)}#slot svg{width:52px;height:52px}#slot.has{background:#6a1238e6;box-shadow:inset 0 0 0 2.5px var(--gold)}
 #slotw{position:relative;display:grid}#sk{position:absolute;right:-6px;top:-8px;margin:0;background:var(--gold);color:var(--ink)}
@@ -189,13 +189,18 @@ label input{position:absolute;opacity:0;pointer-events:none}
 #touch button{width:76px;height:76px;border-radius:24px;background:#3a0b22d9;color:var(--ivory);touch-action:none;display:grid;place-items:center;font-weight:700;padding:0}
 #touch svg{width:36px;height:36px;fill:currentColor}#tu svg{width:46px!important;height:46px!important}
 #tw{width:106px!important;height:106px!important;border-radius:50%!important;background:var(--gold)!important;color:var(--ink)!important;font:400 23px "Rozha One",Georgia,serif!important;box-shadow:0 6px 0 #a85f08}
+.touch #dash{display:none}#touch #tw{position:relative;overflow:visible;width:112px!important;height:112px!important;margin:12px 6px 10px 0;background:color-mix(in srgb,#ff3b3b calc(var(--a,0)*1%),var(--gold))!important}#touch>div:last-child{width:158px!important}
+#tw svg{position:absolute;left:-16px;top:-16px;width:144px!important;height:144px!important;transform:rotate(-90deg);fill:none!important;overflow:visible;pointer-events:none}#tw circle{fill:none;stroke-width:13;stroke:#3a0b22d9}#tw .g{stroke:#22c583;stroke-dasharray:38 62;stroke-dashoffset:-4}#tw #twr{stroke:#fff;stroke-width:6;stroke-dasharray:0 100}
+#tw.now{transform:scale(1.06)}#tw.now .g{stroke:#5cffb4}#tw.hot{animation:sh .16s infinite}#tw.rod{animation:tp .22s infinite alternate}#tw.rod #twr{stroke:#ffe07a;stroke-width:13}#tw.rod .g{opacity:0}#tw span{position:relative}#tw.rod span{font-size:34px}
+@keyframes sh{25%{transform:translate(2px,-1px)}75%{transform:translate(-2px,1px)}}@keyframes tp{to{transform:scale(1.14)}}
 #toast{position:absolute;left:12px;right:12px;top:21%;text-align:center;font-size:clamp(34px,6.5vw,66px);color:var(--ivory);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;opacity:0}
 #toast.on{animation:pop var(--d,.9s) both}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
 #splash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 22% 30%,var(--c) 0 11%,#0000 27%),radial-gradient(circle at 74% 22%,var(--c2) 0 9%,#0000 25%),radial-gradient(circle at 58% 66%,var(--c) 0 13%,#0000 31%),radial-gradient(circle at 12% 82%,var(--c2) 0 12%,#0000 28%),radial-gradient(circle at 92% 78%,var(--c) 0 13%,#0000 30%);animation:fade 3.2s both}
 @keyframes fade{0%{opacity:0}6%{opacity:.93}45%{opacity:.8}100%{opacity:0}}
-@media(max-width:640px){#pos .big{font-size:36px}#map{width:112px}#tools{top:160px}#pos{padding:8px 13px}#gap{top:112px;left:14px;transform:none;font-size:15px}.touch #how{display:none}}
-@media(max-height:480px){#map{width:104px}#tools{top:14px;right:132px}#low{bottom:10px}.touch #dash{position:absolute;bottom:4px;width:40%}#hint,#how{display:none}}
+@media(max-width:640px){#pos .big{font-size:36px}#map{width:112px}#tools{top:160px}#pos{padding:8px 13px}#gap{top:112px;left:14px;transform:none;font-size:15px}.touch #how{display:none}#tools button{height:38px;min-height:38px;font-size:14px;padding:0 11px}}
+@media(max-height:480px){#map{width:104px}#tools{top:14px;right:132px}#low{bottom:10px}#hint,#how{display:none}}
+.touch #mute{display:none}.touch #tools #pause{width:44px;height:44px;padding:0;font-size:0;display:grid;place-items:center}.touch #tools #pause::before{content:"";width:14px;height:16px;border-inline:5px solid var(--ivory)}.noitem #tj,.noitem #ts{display:none!important}#tw.air circle{opacity:0}.touch #pause[hidden]{display:none!important}.touch #pause[hidden]~*{}
 </style>
 <div id="splash" hidden></div>
 <div id="hud" hidden>
@@ -205,9 +210,9 @@ label input{position:absolute;opacity:0;pointer-events:none}
   <div id="tools"><button id="road" hidden>Road</button><button id="mute">Sound on</button><button id="pause">Pause</button></div>
   <svg id="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 18-8-4-8 4z"/></svg>
   <div id="toast" class="big" role="status"></div>
-  <div id="low"><p id="how" class="chip"></p>
-    <div id="dash"><div id="slotw"><button id="slot" class="chip" aria-label="No item yet"></button><kbd id="sk">E</kbd></div><div id="bars" class="chip"><span>Boost</span><div class="bar" id="boost"><u></u><i></i></div><span>Temper</span><div class="bar" id="temper"><i></i></div><p id="hint">Whack again when the white bar shrinks into the green zone</p></div></div>
-    <div id="touch"><div><button id="ts">Skid</button><button id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw">Whack</button></div></div>
+  <div id="low"><p id="how" class="chip"></p><p id="hint" class="chip"></p>
+    <div id="dash"><div id="slotw"><button id="slot" class="chip" aria-label="No item yet"></button><kbd id="sk">E</kbd></div><div id="bars" class="chip"><span>Boost</span><div class="bar" id="boost"><u></u><i></i></div><span>Temper</span><div class="bar" id="temper"><i></i></div></div></div>
+    <div id="touch"><div><button id="ts">Skid</button><button id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="61" class="t"/><circle cx="70" cy="70" r="61" class="g" pathLength="100"/><circle cx="70" cy="70" r="61" id="twr" pathLength="100"/></svg><span id="twl">Whack</span></button></div></div>
   </div>
 </div>
 

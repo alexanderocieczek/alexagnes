@@ -16,12 +16,12 @@ const PKS=Object.keys(PERKS),pk=(e,k)=>e.pk?.[k]||0;
 const PEELS=[],GRABS={pot:1,crate:1,barrel:1,melon:1,brass:1,hay:1,sack:1,bomb:1,stool:1,plant:1,drumP:1,rock:1,coconut:1,wheel:1,cot:1,parasol:1,cart:1,bale:1};
 let peelG;
 /* temper: sooner or later it hits back */
-function anger(e,n){if(e.tan>0||e.out)return;e.temper+=n*(pk(e,'skin')?.5:1);if(e.temper>=100){e.temper=100;e.tan=2.9;e.boost=0;e.combo=0;e.hitR=0;if(e==me){stats.tan++;setTimeoutG(1.02,()=>RP.mark(4.2,'It hits back'));toast(e.name+' has had enough',1.5);trumpet(.32,.9,1.1);shake=.7;cine=1}else if((e.x-me.x)**2+(e.z-me.z)**2<1600)trumpet(.14,1,.8)}}
+function anger(e,n){if(e.tan>0||e.out||e.rod>0)return;e.temper+=n*(pk(e,'skin')?.5:1);if(e.temper>=100)blow(e)}
 const away=o=>o.net||NET.guest&&o!=me;
 const near2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 /* ---- jump, second jump, belly flop ---- */
 function jump(e){
- if(freeze||e.tan>0||e.out||e.idle||e.stun>0||e.noR>0||mode=='far')return;const mine=e==me,vj=12*pow(tw.g,.4);
+ if(freeze||e.tan>0||e.rod>0||e.out||e.idle||e.stun>0||e.noR>0||mode=='far')return;const mine=e==me,vj=12*pow(tw.g,.4);
  if(e.air&&!(e.airT<.32&&!e.jp&&!e.tum)){if(!pk(e,'beans')||e.dj)return;e.dj=1;e.vy=max(e.vy,0)*.3+vj*.95;e.flop=0;e.v=min(e.v+5,36);for(let k=0;k<16;k++)FX.emit(SMOKE,e.x-sin(e.th)*2*tw.sc,e.y+1.6*tw.sc,e.z-cos(e.th)*2*tw.sc,-sin(e.th)*9+rd(3),-3+rd(2),-cos(e.th)*9+rd(3),.8,2.8,1.4,k%2?'#a8c25a':'#8aa84a',.6);if(near2(e,me)<2500){tone(120,58,.38,.4,'sawtooth',0,260);tone(92,64,.3,.3,'square',.1,200)}if(mine){stats.fart=(stats.fart||0)+1;RP.mark(1.2,'Bean curry');emote(e,'laugh',.7)}return}
  if(e.jcd>0)return;e.jcd=.22;e.jp=1;e.vy=e.swim?8:vj*(e.boost>0?1.06:1);e.y+=.2;e.air=1;e.airT=0;e.trick=0;e.dj=0;e.flop=0;e.lift=0;e.squash=.7;if(near2(e,me)<1600)tone(150,430,.2,mine?.32:.1,'triangle');if(mine){hiss(.12,.2,700,'lowpass')}
  for(let k=0;k<10;k++){const a=k/10*6.28;FX.emit(SMOKE,e.x+cos(a)*1.3*tw.sc,e.y+.2,e.z+sin(a)*1.3*tw.sc,cos(a)*5,1,sin(a)*5,1,2,.8,DUST,.5)}}
@@ -36,7 +36,7 @@ function flopLand(e){
 const WAVES=[];function waveAt(x,y,z,r){let w=WAVES.find(w=>w.t>1);if(!w){if(WAVES.length>4)w=WAVES[0];else{const m=new T.Mesh(new T.RingGeometry(.82,1,56).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#fff1d0',transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));m.layers.set(WET);scene.add(m);WAVES.push(w={m})}}w.t=0;w.r=r;w.m.position.set(x,y,z);w.m.visible=true}
 const stepWaves=dt=>{for(const w of WAVES)if(w.t<=1){w.t+=dt*2.6;const s=w.r*(.2+.95*(1-(1-min(1,w.t))**2.4));w.m.scale.set(s,1,s);w.m.material.opacity=.75*max(0,1-w.t);if(w.t>1)w.m.visible=false}};
 /* someone pushes, someone flies */
-function knockBy(o,by,ix,iz,vy){if(o.pad&&o!=me)return as(o,()=>knockBy(o,by,ix,iz,vy));if(away(o)){if(by&&!away(by))NET.hit(o,'k',by,ix,iz,vy);return}const h=(pk(o,'heavy')?.55:1)*(by&&pk(by,'heavy')?1.3:1);shove(o,ix*h,iz*h,vy*sqrt(tw.g)*(.6+.4*h));o.kby=by;o.kT=4;hangOn(o,ix,iz);if(o==me){emote(o,'ouch',.8);shake=max(shake,.6);trumpet(.16,1.25,.4)}}
+function knockBy(o,by,ix,iz,vy){if(o.pad&&o!=me)return as(o,()=>knockBy(o,by,ix,iz,vy));if(away(o)){if(by&&!away(by))NET.hit(o,'k',by,ix,iz,vy);return}const h=(pk(o,'heavy')?.55:1)*(o==me&&mode=='roof'?.72:1)*(by&&pk(by,'heavy')?1.3:1);shove(o,ix*h,iz*h,vy*sqrt(tw.g)*(.6+.4*h));o.kby=by;o.kT=4;hangOn(o,ix,iz);if(o==me){emote(o,'ouch',.8);shake=max(shake,.6);trumpet(.16,1.25,.4)}}
 function hangOn(o,ix,iz){const R=o.m.R;if(R.hang<=0){R.hang=1.25;R.side=(ix*cos(o.th)-iz*sin(o.th))>0?-1:1}}
 /* ---- stick fights: a whack next to a rival lands on him ---- */
 function stickHit(e){
@@ -44,11 +44,11 @@ function stickHit(e){
  b.sh=.9;if(away(b)){if(!away(e))NET.hit(b,'b',e)}else bonked(b,e);
  for(let k=0;k<9;k++)FX.emit(GLOW,(b.x+e.x)/2,b.y+4.4*tw.sc,(b.z+e.z)/2,rd(7),rd(5)+2,rd(7),.3,-.5,.35,'#ffe08a',1,5);
  if(e==me){stats.bonk=(stats.bonk||0)+1;tone(620,240,.09,.35,'square',0,900);toast('Bonk, '+b.name+'!',.6);RP.mark(1.2,'Bonk, '+b.name);emote(e,'laugh',.7)}else if(b!=me&&near2(b,me)<900)tone(560,220,.07,.12,'square',0,900)}
-function bonked(b,e){if(b.pad&&b!=me)return as(b,()=>bonked(b,e));const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)||1;b.boost=0;b.v*=.72;b.hoV*=1;hangOn(b,dx,dz);b.m.R.em={k:'ouch',t:0,d:.7};const s=2.6;b.x+=dx/d*.4;b.z+=dz/d*.4;b.ph=atan2(sin(b.ph)*b.v+dx/d*s,cos(b.ph)*b.v+dz/d*s);anger(b,b==me?11:26);
+function bonked(b,e){if(b.pad&&b!=me)return as(b,()=>bonked(b,e));const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)||1;b.boost=0;b.v*=.72;b.hoV*=1;hangOn(b,dx,dz);b.m.R.em={k:'ouch',t:0,d:.7};const s=2.6;b.x+=dx/d*.4;b.z+=dz/d*.4;b.ph=atan2(sin(b.ph)*b.v+dx/d*s,cos(b.ph)*b.v+dz/d*s);anger(b,b==me?6:26);
  if(b==me){tone(500,180,.1,.35,'square',0,800);toast(e.name+' hit you!',.7);shake=max(shake,.4)}}
 /* ---- trunk: use what you carry, or pick something up ---- */
 function trunk(e){
- if(freeze||e.tan>0||e.out||e.idle||e.noR>0||mode=='far')return;if(e.hold)return toss(e);if(e.item)return useItem(e);if(e.tcd>0)return;e.tcd=.45;
+ if(freeze||e.tan>0||e.rod>0||e.out||e.idle||e.noR>0||mode=='far')return;if(e.hold)return toss(e);if(e.item)return useItem(e);if(e.tcd>0)return;e.tcd=.45;
  const sc=tw.sc,rc=(4.4+pk(e,'sticky')*3.2)*max(.75,sc),fx=e.x+sin(e.th)*3*sc,fz=e.z+cos(e.th)*3*sc;let b=null,bs=1e9;
  for(const o of touching(fx,fz,e.y-.4,rc)){if(!GRABS[o.t.n]||o.st==1)continue;const a=abs(slew(e,o.x,o.z)),d=hypot(o.x-fx,o.z-fz);if(a>1.15)continue;const s=d+a*3-(o.t.n=='bomb'?3:0);if(s<bs){bs=s;b=o}}
  for(const o of LIVE){if(!GRABS[o.t.n]||(o.x-fx)**2+(o.z-fz)**2>rc*rc||abs(o.y-e.y-1.5)>3.5||abs(slew(e,o.x,o.z))>1.15)continue;const s=hypot(o.x-fx,o.z-fz)+1;if(s<bs){bs=s;b=o}}
@@ -68,7 +68,7 @@ function toss(e){
 /* thrown things that reach someone */
 function thrown(dt){for(const b of LIVE){if(!(b.hot>0))continue;b.hot-=dt;for(const o of E){if(o==b.thr||o.out||away(o)&&away(b.thr))continue;const y=o.y+2.4*tw.sc,dx=b.x-o.x,dy=b.y-y,dz=b.z-o.z;if(dx*dx+dz*dz+dy*dy*.5<(2.5*tw.sc+b.t.br*b.s*.5)**2){splat(o,b);break}}}}
 function splat(o,b){
- const e=b.thr,k=b.t.n,v=hypot(b.vx,b.vz)||1,nx=b.vx/v,nz=b.vz/v,m=clamp(b.t.m,.5,2.4);b.hot=0;if(k=='bomb'){b.fuse=.01}else{const hv={barrel:1.5,crate:1.2,hay:1.35,cart:2,rock:1.4,cot:1.3,drumP:1}[k]||.8;const q=mode=='roof'?.7:1;knockBy(o,e,nx*9*hv*q,nz*9*hv*q,2.5+3*hv);if(!away(o)){o.boost=0;anger(o,o==me?9:20)}if(k=='melon'||k=='coconut'||k=='plant'){o.blind=max(o.blind,1.1);o.m.mat.userData.hol.value.set(k=='melon'?'#e8384a':'#8a5a34');o.hoV=.9}if(k=='brass'||k=='drumP'){for(const q of [1,2.41,3.9])tone(420*q,410*q,.8,.12,'sine')}if(FRAG[k])shatter1(b);else{b.vx*=-.25;b.vz*=-.25;b.vy=5}}
+ const e=b.thr,k=b.t.n,v=hypot(b.vx,b.vz)||1,nx=b.vx/v,nz=b.vz/v,m=clamp(b.t.m,.5,2.4);b.hot=0;if(k=='bomb'){b.fuse=.01}else{const hv={barrel:1.5,crate:1.2,hay:1.35,cart:2,rock:1.4,cot:1.3,drumP:1}[k]||.8;const q=mode=='roof'?.7:1;knockBy(o,e,nx*9*hv*q,nz*9*hv*q,2.5+3*hv);if(!away(o)){o.boost=0;anger(o,o==me?5:20)}if(k=='melon'||k=='coconut'||k=='plant'){o.blind=max(o.blind,1.1);o.m.mat.userData.hol.value.set(k=='melon'?'#e8384a':'#8a5a34');o.hoV=.9}if(k=='brass'||k=='drumP'){for(const q of [1,2.41,3.9])tone(420*q,410*q,.8,.12,'sine')}if(FRAG[k])shatter1(b);else{b.vx*=-.25;b.vz*=-.25;b.vy=5}}
  if(e.pad&&e!=me)as(e,()=>{stats.hits=(stats.hits||0)+1;toast(`${PNAME[k]?.replace(/^./,c=>c.toUpperCase())||'Hit'}, meet ${o.name}`,.9)});
  if(e==me){stats.hits=(stats.hits||0)+1;toast(`${PNAME[k]?.replace(/^./,c=>c.toUpperCase())||'Hit'}, meet ${o.name}`,.9);tone(760,1140,.12,.2,'triangle');emote(e,'laugh',.9);RP.mark(2,`Special delivery for ${o.name}`,o)}else if(o==me){toast(`${e.name} threw a ${PNAME[k]||'thing'} at you`,1);emote(o,'fist',1);RP.mark(1.6,'Rude')}}
 /* ---- pull the rider clean off ---- */

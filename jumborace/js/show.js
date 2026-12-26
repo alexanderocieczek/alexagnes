@@ -4,7 +4,7 @@ let DARE=null,WH=null,endL=[],endQ=0;
 const n36=v=>max(0,round(v)).toString(36);
 const pickR=a=>a[floor(random()*a.length)];
 function planShow(){
- const n=store.get('shows',0),recent=store.get('rtw',[]),g=ORDER.slice();if(!n)return [['bill','bombs'],['roof','plain'],['far','plain'],['ball','giant']];if(n==1)return [['bomb','tiny'],['race','bounce'],['roof','heads'],['bill','plain']];
+ const n=store.get('shows',0),recent=store.get('rtw',[]),g=ORDER.slice();if(!n)return [['race','plain'],['bill','bombs'],['roof','plain'],['ball','giant']];if(n==1)return [['far','plain'],['race','bounce'],['bomb','tiny'],['bill','plain']];
  const last=store.get('rgm',[]);g.sort(()=>random()-.5);g.sort((a,b)=>last.includes(a)-last.includes(b));const p=g.slice(0,4).sort(()=>random()-.5),o=[];for(const k of p){const l=GM[k].tw.filter(t=>t!='plain'&&!recent.includes(t)&&!o.some(x=>x[1]==t));const t=random()<.1?'plain':pickR(l.length?l:GM[k].tw);o.push([k,t]);recent.push(t)}store.set('rtw',recent.slice(-6));store.set('rgm',p);return o}
 function newShow(plan){audio();SHOW={n:4,k:0,plan:plan||planShow(),pts:{},pk:{}};SHOW.n=min(SHOW.n,SHOW.plan.length);ghost=null;nextRound()}
 function nextRound(){const [k,t]=SHOW.plan[SHOW.k++];wheel({k,tw:t,seed:floor(random()*40000)+1})}
@@ -34,7 +34,7 @@ function closeRound(say){if(freeze||NET.on&&NET.hold())return;freeze=1;endT=mode
 function rankAll(){if(NET.on&&NET.res)return NET.rank();order.length=0;order.push(...[...E].sort(GM[mode].sort))}
 function score(){
  const p=order.indexOf(me),n=order.length,k=SHOW&&SHOW.k==SHOW.n?2:1;order.forEach((e,i)=>{e.gain=PTS[i]*k+3*pk(e,'coin');if(SHOW&&!NET.on)SHOW.pts[e.id]=(SHOW.pts[e.id]||0)+e.gain});if(mode=='ball'&&SHOW){/* a draw or win is shared by the team */}
- ADAPT.v=clamp(ADAPT.v+(p==0?.018:p>2?-.02:0),-.05,.10);store.set('adapt',ADAPT.v);
+ ADAPT.v=clamp(ADAPT.v+(p==0?.03:p==1?.008:p>2?-.035:0),-.15,.14);store.set('adapt',ADAPT.v);
  const over=SHOW&&SHOW.k>=SHOW.n,tot=SHOW?[...E].sort((a,b)=>SHOW.pts[b.id]-SHOW.pts[a.id]||a.gain<b.gain?1:-1):null;if(tot)tot.sort((a,b)=>SHOW.pts[b.id]-SHOW.pts[a.id]);
  const pay=12+(5-p)*5+min(50,me.bill/4000)+(over?60+(tot.indexOf(me)==0?120:0):0);if(over)store.set('shows',store.get('shows',0)+1);store.set('races',store.get('races',0)+1);WARD.earn(pay);
  const done=taskCheck({bits:stats.bits||0,bill:me.bill,dist:me.dist||0,goals:stats.goals||0,pass:stats.pass||0,tan:stats.tan,trick:stats.trick,perf:stats.perf,win:p==0?1:0,com:stats.com||0,mela:over?1:0});
