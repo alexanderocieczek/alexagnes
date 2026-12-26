@@ -323,6 +323,9 @@ function frame(raw){
 /* in the arena the view leans towards the ball, or whoever has the firework */
 function lookAside(){const t=me.out||me.tan>0?null:mode=='ball'?BL.on&&!BL.goal?BL:null:mode=='bomb'?HB.e==me?E.reduce((b,o)=>o==me||o.out?b:!b||near2(o,me)<near2(b,me)?o:b,null):HB.e:null;if(!t)return me.la=(me.la||0)*.95;const d=hypot(t.x-me.x,t.z-me.z),w=d<4?0:smooth(4,11,d)*(mode=='ball'?.85:.6),a=clamp(wrap(atan2(t.x-me.x,t.z-me.z)-me.ph),-1.35,1.35);return me.la=lerp(me.la||0,a*w,.09)}
 let introWas=0,introCls=false;
+/* add ?fps to the address to see how fast it runs */
+const FPS_=/[?&]fps\b/.test(location.search);let fE=null,fA=[],fL=0;
+function fpsShow(raw){const n=performance.now();if(fL)fA.push(n-fL);fL=n;if(fA.length<60)return;const a=[...fA].sort((x,y)=>x-y),m=a.reduce((x,y)=>x+y,0)/a.length;fA=[];fE??=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:9;background:#000c;color:#fff;font:14px monospace;padding:3px 9px;border-radius:8px;pointer-events:none'}));fE.textContent=`${(1000/m).toFixed(0)} fps, worst ${a[a.length-1].toFixed(0)} ms, step ${PACE.lv}, ${R.domElement.width}x${R.domElement.height}`}
 function camView(dtR,dt){
  const port=W<H,race_=['race','count','pause'].includes(phase);cine=damp(cine,me.tan>.35&&phase=='race'?1:0,me.tan>.35?6:3.2,dtR);
  if(!race_){orbit+=dtR*(calm?0:1);const at_=phase=='attract'||phase=='wheel',end_=phase=='end'&&!me.out,a=me.th+(end_?.42*sin(orbit*.3):phase=='end'?orbit*.22+2.6:.5+.34*sin(orbit*.16)),r=(at_?(port?11.5:8.6):end_?(port?8.6:7.4):(port?14:10.8))*max(.62,tw.sc**.8),y=at_?2.4+.5*sin(orbit*.11):end_?4.9*max(.6,tw.sc):phase=='end'?3.6:2.9;cam.position.set(me.x+sin(a)*r,me.y+y,me.z+cos(a)*r);clearView(r);cam.position.y=max(cam.position.y,floorAt(cam.position.x,cam.position.z,me.y+1).h+1.2);cam.lookAt(me.x,me.y+(at_?3.1:end_?4.1:2.7)*max(.6,tw.sc**.7),me.z);fov=port?54:at_?46:44}
@@ -362,7 +365,7 @@ function pace(raw){
 const setQ=v=>{Q.v=v;suns.forEach((l,k)=>{const z=v>0?(isPhone?1024:2048):1024;if(l.shadow.mapSize.x!=z){l.shadow.mapSize.setScalar(z);l.shadow.map?.dispose();l.shadow.map=null}});farN=0;size()};
 function loop(t){requestAnimationFrame(loop);let raw=(t-last)/1000;if(raw<=0)return;if(PACE.hz.length>=90&&PACE.skip>1&&raw<PACE.p*(PACE.skip-.5))return;last=t;
  pace(raw);{const b=PACE.p*PACE.skip,n=max(1,round((raw+PACE.err)/b)),s=raw<.2?n*b:raw;PACE.err=clamp(PACE.err+raw-s,-b,b);raw=s}
- const io=INTRO.on();frame(raw);if(io!=INTRO.on())size();if(introCls!=INTRO.on()){introCls=INTRO.on();document.body.classList.toggle('intro',introCls)}if(PADS.split&&!INTRO.on()&&['race','count','pause'].includes(phase)&&PADS.on)PADS.draw(min(raw,.05));else render(PADS.on?0:flash*.14);MUG.draw(min(raw,.05));CLIP.paint(raw)}
+ const io=INTRO.on();frame(raw);if(io!=INTRO.on())size();if(introCls!=INTRO.on()){introCls=INTRO.on();document.body.classList.toggle('intro',introCls)}if(PADS.split&&!INTRO.on()&&['race','count','pause'].includes(phase)&&PADS.on)PADS.draw(min(raw,.05));else render(PADS.on?0:flash*.14);MUG.draw(min(raw,.05));if(FPS_)fpsShow(raw);CLIP.paint(raw)}
 
 /* ---------- input ---------- */
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
