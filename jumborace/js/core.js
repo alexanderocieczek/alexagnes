@@ -55,6 +55,8 @@ scene.fog=new T.FogExp2(HAZE.clone(),.00165);
 const sun=new T.DirectionalLight('#ffd6a0',6.0),fill=new T.HemisphereLight('#b8cbe8','#d08a52',1.15);
 const suns=[sun,new T.DirectionalLight('#000',1),new T.DirectionalLight('#000',1)];
 const Q={v:isPhone?1:3};
+/* the same edge smoothing everywhere: a change makes the graphics driver rebuild every material, which stutters */
+const SMP=isPhone?2:4;
 const _far=V(1e9,0,0);let farN=0,farDue=false;
 function placeSuns(x,y,z,fx,fz){suns.forEach((l,k)=>{const f=[k?0:14,42,120][k],px=x+fx*f,pz=z+fz*f,sz=[44,150,620][k],ts=sz/l.shadow.mapSize.x*4;
  if(k==2){if(--farN>0&&hypot(px-_far.x,pz-_far.z)<60)return;farN=90;_far.set(px,0,pz);farDue=true}
@@ -142,8 +144,8 @@ function makePost(){
 }
 function sizePost(w,h){
  for(const k of ['main','aoT','rayT','linT','grab','bokT','refl'])post[k]?.dispose();post.mips?.forEach(m=>m.dispose());
- const o={type:T.HalfFloatType,depthBuffer:false},m=post.main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:Q.v>1?4:Q.v?2:0});m.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
- post.aoT=new T.WebGLRenderTarget(max(1,w>>1),max(1,h>>1),{...o,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.rayT=new T.WebGLRenderTarget(max(1,w>>2),max(1,h>>2),o);post.linT=new T.WebGLRenderTarget(w,h,{...o,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.grab=new T.WebGLRenderTarget(w,h,o);post.bokT=new T.WebGLRenderTarget(max(1,w>>1),max(1,h>>1),o);const rk=Q.v>2?.6:.4;post.refl=new T.WebGLRenderTarget(max(1,w*rk|0),max(1,h*rk|0),{type:T.HalfFloatType});
+ const o={type:T.HalfFloatType,depthBuffer:false},m=post.main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:SMP});m.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
+ post.aoT=new T.WebGLRenderTarget(max(1,w>>1),max(1,h>>1),{...o,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.rayT=new T.WebGLRenderTarget(max(1,w>>2),max(1,h>>2),o);post.linT=new T.WebGLRenderTarget(w,h,{...o,minFilter:T.NearestFilter,magFilter:T.NearestFilter});post.grab=new T.WebGLRenderTarget(w,h,o);post.bokT=new T.WebGLRenderTarget(max(1,w>>1),max(1,h>>1),o);const rk=Q.v>2?.6:.4;post.refl=new T.WebGLRenderTarget(max(1,w*rk|0),max(1,h*rk|0),{type:T.HalfFloatType,samples:SMP});
  post.mips=[1,2,3,4,5,6].map(i=>new T.WebGLRenderTarget(max(1,w>>i),max(1,h>>i),o));post.ups=0;post.w=w;post.h=h;
 }
 const _sp=V();
@@ -159,12 +161,18 @@ function mirror(){
  mcam.layers.set(0);MR.pre?.(mcam);R.setRenderTarget(post.refl);R.clear();R.render(scene,mcam);MR.post?.()
 }
 const DOF={am:0,fo:10,ex:1};
+/* draw every single thing once while loading, so nothing has to be prepared in the middle of a race */
+function warm(){const inv=[],fc=[],ct=[];for(const n in PT){const m=PT[n].mesh;if(m&&!m.count){ct.push(m);m.count=1;m.setMatrixAt(0,_m4.makeScale(0,0,0))}}
+ for(const b of HERD.L)if(!b.c.g.parent){scene.add(b.c.g);ct.push(b.c.g)}
+ scene.traverse(o=>{if(!o.visible){inv.push(o);o.visible=true}if((o.isMesh||o.isPoints||o.isSprite)&&o.frustumCulled){fc.push(o);o.frustumCulled=false}});const q=Q.v,a=DOF.am,nr=MR.near,cu=cull;Q.v=3;DOF.am=4;MR.near=()=>true;MR.on=false;cull=()=>[];FACE3.warm();MID.n=0;farDue=true;
+ render(.01);MID.n=0;farDue=true;render(0);MUG.warm();Q.v=q;DOF.am=a;MR.near=nr;cull=cu;for(const o of inv)o.visible=false;for(const o of fc)o.frustumCulled=true;for(const o of ct)o.isInstancedMesh?o.count=0:scene.remove(o);for(const k in TX_)R.initTexture(TX_[k])}
 /* animals and riders nobody can see are left out: far behind the camera, or lost in the haze */
 const _cd=V();function cull(){const o=[];cam.getWorldDirection(_cd);const t=(g,x,z,r)=>{const dx=x-cam.position.x,dz=z-cam.position.z,d=hypot(dx,dz),f=dx*_cd.x+dz*_cd.z;if(g.visible&&(d>r||f<-16&&d>34)){g.visible=false;o.push(g)}};for(const e of E)t(e.m.g,e.x,e.z,420);for(const b of HERD.L)t(b.c.g,b.x,b.z,190);return o}
 function render(blur=0){const hid_=cull();
  const {main,aoT,rayT,mips}=post,u=post.fin.uniforms;R.info.reset();cam.layers.set(0);if(Q.v>0)cam.layers.enable(FINE);const sh=Q.v>=0;R.shadowMap.autoUpdate=true;R.setRenderTarget(main);R.clear();R.render(scene,cam);R.shadowMap.autoUpdate=false;
  {const a=post.lin.uniforms;a.tD.value=main.depthTexture;a.n.value=cam.near;a.f.value=cam.far;draw(post.lin,post.linT)}
- post.copy.uniforms.t.value=main.texture;draw(post.copy,post.grab);
+ /* the picture under the water is only copied while water is in view */
+ if((G.sea??=6)>0){G.sea--;post.copy.uniforms.t.value=main.texture;draw(post.copy,post.grab)}
  {const o=MR.on;MR.on=Q.v>0&&MR.near();if(MR.on&&(!o||VIEW||(MR.k=(MR.k||0)+1)&1)){for(const m of SMALL){m.userData.vs=m.visible;m.visible=false}mirror();for(const m of SMALL)m.visible=m.userData.vs}}
  cam.layers.set(WET);const ac=R.autoClear;R.autoClear=false;R.setRenderTarget(main);R.render(scene,cam);R.autoClear=ac;cam.layers.set(0);
  if(Q.v>2){const a=post.ao.uniforms;a.tD.value=main.depthTexture;a.iP.value.copy(cam.projectionMatrixInverse);a.px.value.set(1/post.w,1/post.h);a.asp.value=post.w/post.h;draw(post.ao,aoT)}

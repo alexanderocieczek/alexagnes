@@ -22,5 +22,7 @@ const FACE3=(()=>{
  /* a selfie: new, the last one again, or none for now */
  function take(r){if(r&&r!='last')return set(r);if(r===null){mine=null;dress();show_();NET.face?.();return}if(!mine){const f=store.get('face',null);if(f)load(f,c=>{mine=c;dress();show_();NET.face?.()})}}
  function boot(){$('faceadd').onclick=async()=>take(await SELFIE.ask());$('facedel').onclick=()=>set(null);$('facemo').onclick=()=>{mo=!mo;store.set('facemo',mo);dress();show_()};const f=store.get('face',null);if(typeof f=='string'&&f.startsWith('data:image/'))load(f,c=>{mine=c;dress();show_()});show_();rshow();rivals()}
- return {load,put,off,dress,boot,set,take,net,get big(){return store.get('face',null)},get mo(){return mo},get has(){return !!mine}}
+ /* keep one spare photo face around, so the first selfie appears without a hitch */
+ let spare=null;function warm(){if(spare)return;const c=document.createElement('canvas');c.width=c.height=2;const f=flyM.photo;if(f)return;put(flyM,c,1);spare=[flyM.photo.clone(),flyM.lip.clone()];for(const s of spare)s.material=s.material;const g=new T.Group();g.add(...spare);g.visible=true;scene.add(g);setTimeout(()=>{g.visible=false},0);const ph=flyM.photo,l=flyM.lip,h=flyM.B.hd;h.remove(ph,l);flyM.photo=null;flyM.pi=null;flyM.face.visible=true;flyM.B.mo.scale.setScalar(1);flyM.hs=HS0;h.scale.setScalar(HS0)}
+ return {warm,load,put,off,dress,boot,set,take,net,get big(){return store.get('face',null)},get mo(){return mo},get has(){return !!mine}}
 })();

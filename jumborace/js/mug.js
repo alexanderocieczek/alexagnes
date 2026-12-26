@@ -13,7 +13,7 @@ const MUG=(()=>{
  function aim(s,dt){const e=s.e,{R,free}=rideOf(e),hd=R.B.hd;hd.getWorldPosition(h);hd.getWorldQuaternion(q0);const S=.36*hd.getWorldScale(f).y;f.set(0,1,0).applyQuaternion(q0);h.addScaledVector(f,S*.36);const o=free?_z0:e.m.g.position,rl=s.rl??=V();_mv.subVectors(h,o);const nw=s.R!=R||free&&rl.distanceToSquared(_mv)>49;s.R=R;if(nw)rl.copy(_mv);else{const kx=1-exp(-(free?40:9)*dt);rl.x+=(_mv.x-rl.x)*kx;rl.z+=(_mv.z-rl.z)*kx;rl.y+=(_mv.y-rl.y)*(1-exp(-(free?40:8)*dt))}s.tg.addVectors(o,rl);
   if(free)f.set(0,0,1).applyQuaternion(q0);else{f.set(0,0,1).applyQuaternion(q0);const a=atan2(f.x,f.z)+.22*sin(tNow*.7+s.i*2);f.set(sin(a),.1+f.y*.25,cos(a))}if(nw)s.dir.copy(f);else s.dir.lerp(f,1-exp(-(free?9:4.5)*dt)).normalize();const D=3.5*S*(s.z||1);c.position.copy(s.tg).addScaledVector(s.dir,D);c.up.set(0,1,0);if(free&&abs(s.dir.y)>.9)c.up.set(0,0,1);c.lookAt(s.tg);c.updateMatrixWorld();
   R.g.traverse(o=>{if(o.isMesh)o.layers.enable(FACEL)});R.sc.m.layers.enable(FACEL)}
- function shoot(s,dt){if(!mat)init();const px=isPhone?160:224;if(!s.rt)s.rt=new T.WebGLRenderTarget(px,px,{type:T.HalfFloatType,samples:Q.v?4:0});aim(s,dt);const w=R.shadowMap.autoUpdate,ac=R.autoClear;R.shadowMap.autoUpdate=false;R.autoClear=false;R.setClearColor(0,0);R.setRenderTarget(s.rt);R.clear();R.render(scene,c);R.setClearColor(0,1);R.shadowMap.autoUpdate=w;R.autoClear=ac}
+ function shoot(s,dt){if(!mat)init();const px=isPhone?160:224;if(!s.rt)s.rt=new T.WebGLRenderTarget(px,px,{type:T.HalfFloatType,samples:SMP});aim(s,dt);const w=R.shadowMap.autoUpdate,ac=R.autoClear;R.shadowMap.autoUpdate=false;R.autoClear=false;R.setClearColor(0,0);R.setRenderTarget(s.rt);R.clear();R.render(scene,c);R.setClearColor(0,1);R.shadowMap.autoUpdate=w;R.autoClear=ac}
  const colOf=e=>e.pad?PCOL[e.pi][0]:e==me?'#ffd23c':e.o.cloth;
  /* where the round frames go */
  function plan(){const o=[];if(phase=='race'&&!(mode=='far'&&!FL.on&&me.idle)||phase=='count'&&!INTRO.on()||phase=='pause'){
@@ -27,7 +27,7 @@ const MUG=(()=>{
    if(nw||(n_+i)%2==0)shoot(s,dt*2);const k=R.domElement.width/W,u=mat.uniforms;u.t.value=s.rt.texture;const cl=colOf(e);u.a.value.set(cl).lerp(_col.set('#ffffff'),.18);u.b.value.set(cl).lerp(_col.set('#3a0b22'),.28);u.rc.value.set(e==me&&!e.pad?'#ffd23c':'#fff1d6');u.ti.value=tNow*(e.boost>0?5:1.2);u.ex.value=DOF.ex*(tw.night?1.35:1);
    const V0=VIEW,ac=R.autoClear;VIEW=[round((s.x-s.s)*k),round((H-s.y-s.s)*k),round(s.s*2*k),round(s.s*2*k)];R.autoClear=false;draw_(mat);R.autoClear=ac;VIEW=V0;R.setScissorTest(false);if(!fix)s.d.style.transform=`translate(${s.x.toFixed(1)}px,${(s.y+s.s-7).toFixed(1)}px) translate(-50%,-50%)`}}
  const draw_=m=>draw2(m);
- return {draw,aim,shoot,cut(e,t=1.5){if(e&&e!=me&&!PADS.on&&phase=='race'){if(cutE!=e||cutT<=0){cutE=e}cutT=max(cutT,t)}},pop(t=.9){popT=max(popT,t)},off(){for(const s of L){s.on=0;s.d.hidden=true}cutT=popT=0},cam:c,L}
+ return {warm(){if(!mat)init();const s=slot(0);s.e=me;shoot(s,.016);mat.uniforms.t.value=s.rt.texture;const ac=R.autoClear;R.autoClear=false;VIEW=[0,0,2,2];draw2(mat);VIEW=null;R.autoClear=ac;R.setScissorTest(false);s.e=null},draw,aim,shoot,cut(e,t=1.5){if(e&&e!=me&&!PADS.on&&phase=='race'){if(cutE!=e||cutT<=0){cutE=e}cutT=max(cutT,t)}},pop(t=.9){popT=max(popT,t)},off(){for(const s of L){s.on=0;s.d.hidden=true}cutT=popT=0},cam:c,L}
 })();
 const draw2=m=>draw(m,null);
 /* before every round: a close look at who is riding */
