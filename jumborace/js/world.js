@@ -53,7 +53,7 @@ const P3=(i,l,dy=0)=>{i=at(i);return [X[i]-DZ[i]*l,Y[i]+dy,Z[i]+DX[i]*l]},yaw=i=
 /* ---------- batching ---------- */
 const BT={},_m4=new T.Matrix4(),_e=new T.Euler(),_qq=new T.Quaternion(),_col=new T.Color(),_nm=new T.Matrix3();
 function put(k,g,mx,col='#fff'){
- g=g.index?(g.userData.f??=g.toNonIndexed()):g;const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,vc=g.attributes.color,e=mx.elements,cx=floor((e[12]+600)/170),cz=floor((e[14]+600)/170),b=BT[k+'|'+cx+'|'+cz]??={k,P:[],N:[],U:[],C:[]};
+ const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,vc=g.attributes.color,e=mx.elements,cx=floor((e[12]+600)/85),cz=floor((e[14]+600)/85),b=BT[k+'|'+cx+'|'+cz]??={k,P:[],N:[],U:[],C:[],I:[]},o0=b.P.length/3,ix=g.index;if(ix)for(let i=0;i<ix.count;i++)b.I.push(o0+ix.getX(i));else for(let i=0;i<p.count;i++)b.I.push(o0+i);
  _nm.getNormalMatrix(mx);_col.set(col);const v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mx);b.P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(_nm).normalize();b.N.push(v.x,v.y,v.z);uv?b.U.push(uv.getX(i),uv.getY(i)):b.U.push(0,0);vc?b.C.push(_col.r*vc.getX(i),_col.g*vc.getY(i),_col.b*vc.getZ(i)):b.C.push(_col.r,_col.g,_col.b)}
 }
 const MX=(p,r=[0,0,0],s=1)=>new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),typeof s=='number'?V(s,s,s):V(...s));
@@ -182,7 +182,7 @@ function buildWorld(){
  patches(new T.IcosahedronGeometry(1,0),world.mg=new T.MeshStandardMaterial({roughness:.95,emissive:'#ff7a10',emissiveIntensity:0}),mg,{cast:false});
  {const s=new T.Shape();s.moveTo(-.42,0);s.lineTo(.42,0);s.lineTo(0,-1.05);const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.9});m.onBeforeCompile=o=>{o.uniforms.uTm=G.time;o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nuniform float uTm;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z+=-transformed.y*.32*sin(uTm*5.+instanceMatrix[3].x*2.+instanceMatrix[3].z);')};patches(new T.ShapeGeometry(s).rotateY(PI/2),m,pen,{})}
  /* flush batches */
- for(const b of Object.values(BT)){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.U,2));g.setAttribute('color',new T.Float32BufferAttribute(b.C,3));const m=new T.Mesh(g,MT[b.k]);m.castShadow=b.k!='gold';m.receiveShadow=true;m.name=b.k;scene.add(m)}
+ for(const b of Object.values(BT)){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.U,2));g.setAttribute('color',new T.Float32BufferAttribute(b.C,3));g.setIndex(b.I);const m=new T.Mesh(g,MT[b.k]);m.castShadow=b.k!='gold';m.receiveShadow=true;m.name=b.k;scene.add(m)}
  world.MT=MT;
  lake();
  /* plants */

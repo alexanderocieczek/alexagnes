@@ -12,7 +12,7 @@ const TWISTS={
  night:{n:'Festival of lights',t:'The whole town is out',night:1,bombs:.5},
  rain:{n:'Monsoon',t:'Wet, loud and slippery',rain:1,grip:.5},
  chilli:{n:'Extra chilli',t:'Nobody can stop',fire:1,spd:1.2}};
-const money=v=>'₹'+round(v).toLocaleString('en-US'),PRICE={post:120,awning:900,plank:300,spice:450,orange:12,melon:60,pot:350,brass:1400,drape:700,bale:800,crate:500,barrel:600,hay:150,sack:300,cart:4500,wheel:600,tray:400,parasol:1200,cot:1100,stool:250,fence:180,rope:90,kerb:60,rock:0,coconut:20,plant:300,drumP:1500,tent:9000,bomb:2000};
+const money=v=>'₹'+round(v).toLocaleString('en-US'),PRICE={cow:21000,camel:32000,post:120,awning:900,plank:300,spice:450,orange:12,melon:60,pot:350,brass:1400,drape:700,bale:800,crate:500,barrel:600,hay:150,sack:300,cart:4500,wheel:600,tray:400,parasol:1200,cot:1100,stool:250,fence:180,rope:90,kerb:60,rock:0,coconut:20,plant:300,drumP:1500,tent:9000,bomb:2000};
 let mode='race',RND={k:'race',tw:'plain',seed:0},SHOW=null,extras='',endT=0,limT=0,freeze=0;
 
 /* ---------- weather and light for a twist ---------- */

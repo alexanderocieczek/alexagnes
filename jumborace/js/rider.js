@@ -5,10 +5,12 @@ const RJ={/* joint: stiffness, damping, weight on inertia, lever */
  rt:[140,14,.22,-.7,-.1,.5],rs:[62,6.5,.55,-.3,-.9,-.2],ro:[70,7,.4,0,-.3,1],lt:[140,14,.22,.7,-.1,.5],ls:[62,6.5,.55,.3,-.9,-.2],lo:[70,7,.4,0,-.3,1]};
 const RK=Object.keys(RJ),SKN='#b27d55';
 let faceG,scarfN=0;
+/* how big a head is: painted, and with a photo */
+const HS0=1.38,HS1=1.95;
 function mkRider(tint,hero){
  const rm=tintMat(),R=skinned('rider',hero?[0]:[0,1],rm);rm.userData.tint.value.set(tint).multiplyScalar(1.25);R.mat=rm;R.g.scale.setScalar(1.3);R.g.rotation.order='YXZ';
  R.J={};for(const k of RK)R.J[k]={a:[0,0,0],v:[0,0,0],t:[0,0,0]};R.kk=1;R.limp=0;R.o=[0,0,0];R.ov=[0,0,0];R.pp=V();R.pv=V();R.pa=V();R.al=V();R.first=1;R.em=null;R.gest=2+random()*3;R.bl=1+random()*3;R.f={open:0,brow:0,blink:0,gx:0,gy:0};R.hang=0;
- const hr=R.B.hd.userData.r;R.hat=new T.Group();R.hat.position.set(0,.71-hr[1],-.02);R.B.hd.add(R.hat);R.B.hd.scale.setScalar(1.2);
+ const hr=R.B.hd.userData.r;R.hat=new T.Group();R.hat.position.set(0,.71-hr[1],-.02);R.B.hd.add(R.hat);R.hs=HS0;R.B.hd.scale.setScalar(R.hs);R.hq=0;R.hqv=0;
  /* eyes, brows and a mouth that opens */
  faceG??={e:new T.SphereGeometry(.027,18,14),l:new T.SphereGeometry(.0295,18,10,0,2*PI,0,PI*.52),i:new T.SphereGeometry(.0148,14,10),p:new T.SphereGeometry(.0088,12,8),ir:new T.MeshStandardMaterial({color:'#4a2a16',roughness:.18}),b:new T.CapsuleGeometry(.0095,.05,4,10).rotateZ(PI/2),m:new T.SphereGeometry(.036,18,12),t:new T.SphereGeometry(.022,12,8),w:new T.MeshStandardMaterial({color:'#e9dfcf',roughness:.3}),k:new T.MeshStandardMaterial({color:'#140b08',roughness:.2}),br:new T.MeshStandardMaterial({color:'#1d1410',roughness:.9}),in_:new T.MeshStandardMaterial({color:'#3a0a10',roughness:.8}),tg:new T.MeshStandardMaterial({color:'#a8484a',roughness:.6}),sk:new T.MeshStandardMaterial({color:SKN,roughness:.8})};
  const F=new T.Group(),mk=(g,m,x,y,z)=>{const e=new T.Mesh(g,m);e.position.set(x-hr[0],y-hr[1],z-hr[2]);F.add(e);return e};R.B.hd.add(F);R.face=F;R.ey=[];R.pu=[];R.bw=[];R.ld=[];for(const s of [-1,1]){const e=mk(faceG.e,faceG.w,s*.047,.866,.144),i=new T.Mesh(faceG.i,faceG.ir),p=new T.Mesh(faceG.p,faceG.k);p.position.z=.0082;i.position.z=.0162;i.add(p);e.add(i);e.rotation.y=s*.14;R.ey.push(e);R.pu.push(i);const l=new T.Mesh(faceG.l,faceG.sk);e.add(l);R.ld.push(l);const b=mk(faceG.b,faceG.br,s*.05,.908,.163);b.rotation.y=s*.32;R.bw.push(b)}
@@ -41,6 +43,8 @@ function scarfStep(R,dt,flow,minY){
  s.p[0].copy(_rv);for(let it=0;it<4;it++)for(let i=1;i<n;i++){const a=s.p[i-1],b=s.p[i];_rw.subVectors(b,a);const l=_rw.length()||1e-4,k=(l-L)/l;if(i==1)b.addScaledVector(_rw,-k);else{a.addScaledVector(_rw,k*.5);b.addScaledVector(_rw,-k*.5)}if(i==1)a.copy(_rv);if(b.y<minY)b.y=minY}
  const P=s.m.geometry.attributes.position,N_=s.m.geometry.attributes.normal,wd=.075*(R.szW||1);for(let i=0;i<n;i++){const a=s.p[max(0,i-1)],b=s.p[min(n-1,i+1)];_rw.subVectors(b,a).normalize();_rf.set(_rw.z,0,-_rw.x);if(_rf.lengthSq()<.01)_rf.set(1,0,0);_rf.normalize();const tw_=.35*sin(tNow*4+i*.7);_rf.y+=tw_;const w=wd*(i==0?.45:1)*(i==n-1?.8:1);P.setXYZ(i*2,s.p[i].x-_rf.x*w,s.p[i].y-_rf.y*w,s.p[i].z-_rf.z*w);P.setXYZ(i*2+1,s.p[i].x+_rf.x*w,s.p[i].y+_rf.y*w,s.p[i].z+_rf.z*w);_rf.cross(_rw).normalize();if(_rf.y<0)_rf.negate();N_.setXYZ(i*2,_rf.x,_rf.y,_rf.z);N_.setXYZ(i*2+1,_rf.x,_rf.y,_rf.z)}P.needsUpdate=N_.needsUpdate=true}
 const scarfOff=R=>{if(R.sc.on){scene.remove(R.sc.m);R.sc.on=0}};
+/* heads squash and stretch with every bump */
+function headPop(R,ay,dt){const d=min(dt,.034);R.hqv+=(clamp(ay*.05,-3.4,3.4)-R.hq*210-R.hqv*9)*d;R.hq=clamp(R.hq+R.hqv*d,-.3,.34);const q=R.hq*.9,s=R.hs;R.B.hd.scale.set(s*(1-q*.45),s*(1+q),s*(1-q*.45))}
 /* ---- riding ---- */
 function rideAct(E,p,dt){
  const R=E.R,B=E.B,g=p.gait,t=p.t,s=clamp(p.v/25,0,1.7),run=min(1,s*1.5),st=p.st,w=p.whT,far=E.lod==1;dt=min(dt,.05);
@@ -84,9 +88,12 @@ function rideAct(E,p,dt){
  /* whacked by his own elephant: limp and airborne */
  const F=_rf.copy(al).multiplyScalar(-1);if(p.fly>0){const q=1-p.fly,y=sin(q*PI);px+=y*.75;py+=y*6.2;pz-=y*1.9;G_.rotation.set(-q*PI*4-.0,q*2.2,.5*y);R.limp=smooth(0,.05,q)*smooth(1,.86,q);F.set(sin(t*13)*34,-20+sin(t*9)*30,cos(t*11)*34);open=1;brow=1}
  G_.position.set(E.seat.x+o[0]+px,E.seat.y+o[1]+py+.03*sin(g*2)*run,E.seat.z+o[2]+pz);
- pupStep(R,F,dt,far);if(!far){if(!R.photo)faceStep(R,dt,open,brow,gx,gy);_rw.copy(R.pv);if(E.g.visible&&G_.visible)scarfStep(R,dt,_rw,E.g.position.y+3.15*sc);else scarfOff(R)}else scarfOff(R)}
+ /* look over the shoulder, all the way */
+ const lb=p.lb;if(lb&&lb.k>.01&&!(p.fly>0)&&!(R.hang>0)){const k=lb.k,a=lb.a;addJ(R,'sp',0,a*.13*k,0);addJ(R,'ch',-.03*k,a*.20*k,0);addJ(R,'nk',0,a*.22*k,0);R.J.hd.t[1]=lerp(R.J.hd.t[1],a*.45,k);R.J.hd.t[0]=lerp(R.J.hd.t[0],-.12,k);open=max(open,.42*k);brow=lerp(brow,.6,k)}
+ headPop(R,al.y,dt);if(em&&em.k=='laugh')open=.55+.45*sin(t*21);if(p.boost&&open<.5)open=.34+.16*sin(t*17);
+ pupStep(R,F,dt,far);if(R.photo)R.ph.value=damp(R.ph.value,open,open>R.ph.value?26:11,dt);if(!far){if(!R.photo)faceStep(R,dt,open,brow,gx,gy);_rw.copy(R.pv);if(E.g.visible&&G_.visible)scarfStep(R,dt,_rw,E.g.position.y+3.15*sc);else scarfOff(R)}else scarfOff(R)}
 /* ---- on his own: thrown, bouncing, sitting up dizzy ---- */
 function looseAct(R,o,dt){
  const t=tNow;if(o.down){R.limp=damp(R.limp,.0,3,dt);setJ(R,'pel',0,0,0);setJ(R,'sp',.12,0,.1*sin(t*3));setJ(R,'ch',.12,0,.1*sin(t*3+.5));setJ(R,'hd',.1,.5*sin(t*3.2),.28*sin(t*3.2+1));setJ(R,'la',.25,0,-.1);setJ(R,'lf',-.1,0,0);setJ(R,'ra',-1.2,0,-.8);setJ(R,'rf',-1.4,0,.9);setJ(R,'lt',-.55,-.3,0);setJ(R,'rt',-.55,.3,0);setJ(R,'ls',-1.05,0,0);setJ(R,'rs',-1.05,0,0);faceStep(R,dt,.25,.3,sin(t*5),cos(t*5))}
  else{const fl=o.flap>0?sin(o.flap*38):0,spin=o.spin;R.limp=damp(R.limp,o.hit?1:o.glide?.35:.7,o.hit?30:4,dt);setJ(R,'pel',0,0,0);setJ(R,'sp',-.18,0,0);setJ(R,'ch',-.22,0,o.st*.2);setJ(R,'nk',-.25,0,0);setJ(R,'hd',-.45,-o.st*.3,0);setJ(R,'la',-.2,.2,1.5+.35*sin(t*19)+fl*.9);setJ(R,'lf',-.1,0,.25+.3*sin(t*21));setJ(R,'ra',-.2,-.2,-1.5-.35*sin(t*20+1)-fl*.9);setJ(R,'rf',-.1,0,-.25-.3*sin(t*22));setJ(R,'lt',.75+.3*sin(t*14),0,-.3);setJ(R,'rt',.75-.3*sin(t*14),0,.3);setJ(R,'ls',.5+.4*sin(t*15),0,0);setJ(R,'rs',.5-.4*sin(t*15),0,0);faceStep(R,dt,1,o.hit?-.6:1,0,0)}
- pupStep(R,o.F,dt,0)}
+ if(R.photo)R.ph.value=damp(R.ph.value,o.down?.15+.1*sin(t*3):.85+.15*sin(t*23),14,dt);pupStep(R,o.F,dt,0)}

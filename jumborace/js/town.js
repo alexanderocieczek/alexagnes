@@ -102,8 +102,10 @@ function crowdUp(r){
  for(let j=0;j<16;j++){const z=-128+j*2.2,x=S1.x(z)+(j%2?1:-1)*(3+r()*.8);add([x,S1.lo+.05,z],r()*6)}for(let j=0;j<12;j++){const a=r()*6.28,x=CS.x+cos(a)*8,z=CS.z+sin(a)*8;add([x,terrain(x,z),z],r()*6)}for(let j=0;j<12;j++){const i=BZ.a1+3+j*3,p=P3(i,BZ.l0+4.2+r(),BZ.h);add([p[0],p[1]+.02,p[2]],yaw(i)-PI/2+r.r(-1,1));const e=P3(i,BZ.l0+4+r()*1.2);add([e[0],Y[i],e[2]],r()*6)}
  arenaCrowd(add,r);
  const B={};for(const p of people)(B[p.w+'|'+p.far+'|'+floor(p.x/110)+'|'+floor(p.z/110)]??=[]).push(p);
- for(const k in B){const [w,f]=k.split('|'),l=B[k],I=new T.InstancedMesh(geo(+w?'woman':'man',+f),cm,l.length);l.forEach((p,i)=>{p.I=I;p.i=i;pWho(p);I.setColorAt(i,_col.set(p.c))});I.castShadow=I.receiveShadow=true;I.computeBoundingSphere();I.boundingSphere.radius+=14;SMALL.push(I);scene.add(I)}
+ for(const k in B){const [w,f]=k.split('|'),l=B[k],I=new T.InstancedMesh(geo(+w?'woman':'man',+f),cm,l.length);l.forEach((p,i)=>{p.I=I;p.i=i;pWho(p);I.setColorAt(i,_col.set(p.c))});I.castShadow=I.receiveShadow=true;I.computeBoundingSphere();I.boundingSphere.radius+=14;SMALL.push(I);scene.add(I);CROWD.push({I,w:+w?'woman':'man',f:+f,l:+f})}
 }
+/* people further away are simpler */
+const CROWD=[];let crT=0;function crowdLod(dt){if((crT-=dt)>0)return;crT=.25;for(const c of CROWD){const s=c.I.boundingSphere,d=hypot(s.center.x-cam.position.x,s.center.z-cam.position.z)-(s.radius-14)*.6,l=VIEW||PADS.split?1:d>95?2:d>38||isPhone&&d>20?1:c.f;if(l!=c.l){c.l=l;c.I.geometry=geo(c.w,l)}}}
 const pWho=p=>{p.I.setMatrixAt(p.i,_m4.compose(PV.set(p.x,p.y+p.dy,p.z),PQ.setFromEuler(_e.set(p.m==1?.35:0,p.ry,0)),PS.set(p.s,p.s,p.s)));p.I.instanceMatrix.needsUpdate=true};
 let shT=0;
 function stepPeople(dt,walk){

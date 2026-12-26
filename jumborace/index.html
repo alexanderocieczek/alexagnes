@@ -100,6 +100,7 @@ label input{position:absolute;opacity:0;pointer-events:none}
 <section id="menu" class="sheet" hidden>
   <h2>The stable <span class="coin"><span class="coins">0</span> coins</span></h2>
   <fieldset><legend>Your face on the rider</legend><div id="facebox"><canvas id="facepv" width="80" height="98" hidden aria-label="Your photo"></canvas><div class="fb"><button class="it own" id="faceadd">Take a selfie</button><button class="it" id="facemo" hidden aria-pressed="false">Add the moustache</button><button class="it" id="facedel" hidden>Remove</button></div></div><p class="sm">It stays on this device. Only the riders in your party see it.</p></fieldset>
+  <fieldset><legend>Friends' faces on your rivals</legend><div id="rfs"></div><p class="sm">Pick a photo for each. They stay on this device. Tap a face to remove it.</p></fieldset>
   <fieldset><legend>Your elephant</legend><div class="pick" id="pick"></div></fieldset>
   <p id="wsay" role="status"></p>
   <div id="ward"></div>
@@ -196,6 +197,12 @@ label input{position:absolute;opacity:0;pointer-events:none}
 #toast{position:absolute;left:12px;right:12px;top:21%;text-align:center;font-size:clamp(34px,6.5vw,66px);color:var(--ivory);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;opacity:0}
 #toast.on{animation:pop var(--d,.9s) both}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.1)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+#goo{position:fixed;inset:0;pointer-events:none;overflow:hidden;animation:fade 2.6s both}#goo svg{display:block;animation:pl .18s both;transform-origin:45% 35%}#goo .dr{transform-box:fill-box;transform-origin:50% 0;animation:dr 2.4s both cubic-bezier(.3,.1,.5,1)}@keyframes pl{0%{transform:scale(.3)}70%{transform:scale(1.08)}}@keyframes dr{0%{transform:scaleY(.15)}100%{transform:scaleY(1.9)}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{touch-action:manipulation;overscroll-behavior:none}
+.mug{position:fixed;left:0;top:0;z-index:2;pointer-events:none;background:var(--ivory);color:var(--ink);font:700 15px/1.2 Mukta,sans-serif;padding:1px 12px;border-radius:99px;white-space:nowrap;box-shadow:0 0 0 2.5px var(--ink)}.mug[hidden]{display:none}@media(max-width:640px),(max-height:480px){.mug{font-size:12.5px;padding:0 9px}}
+.intro #hud>*:not(#toast),.intro #phud>*:not(#pmsg){opacity:0!important}.intro #toast,.intro #pmsg{top:auto!important;bottom:11%;font-size:clamp(48px,10vw,120px)!important}
+.pc .mf{position:absolute;display:block;width:clamp(96px,18vh,230px);aspect-ratio:1;pointer-events:none}#phud.one .pc{position:relative}#phud.one .mf{left:10px;bottom:calc(100% - 16px)}#phud.split .mf{left:0;top:calc(100% + 6px)}
+#rfs{display:flex;gap:10px}.rf{width:52px;height:62px;border-radius:50%;background:var(--sand);color:var(--ink);font:700 26px Mukta,sans-serif;padding:0;overflow:hidden;box-shadow:inset 0 0 0 2px #d9a24a}.rf canvas{width:100%;height:100%;object-fit:cover;display:block}
 #splash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 22% 30%,var(--c) 0 11%,#0000 27%),radial-gradient(circle at 74% 22%,var(--c2) 0 9%,#0000 25%),radial-gradient(circle at 58% 66%,var(--c) 0 13%,#0000 31%),radial-gradient(circle at 12% 82%,var(--c2) 0 12%,#0000 28%),radial-gradient(circle at 92% 78%,var(--c) 0 13%,#0000 30%);animation:fade 3.2s both}
 @keyframes fade{0%{opacity:0}6%{opacity:.93}45%{opacity:.8}100%{opacity:0}}
 @media(max-width:640px){#pos .big{font-size:36px}#map{width:112px}#tools{top:160px}#pos{padding:8px 13px}#gap{top:112px;left:14px;transform:none;font-size:15px}.touch #how{display:none}#tools button{height:38px;min-height:38px;font-size:14px;padding:0 11px}}
@@ -203,6 +210,7 @@ label input{position:absolute;opacity:0;pointer-events:none}
 .touch #mute{display:none}.touch #tools #pause{width:44px;height:44px;padding:0;font-size:0;display:grid;place-items:center}.touch #tools #pause::before{content:"";width:14px;height:16px;border-inline:5px solid var(--ivory)}.noitem #tj,.noitem #ts{display:none!important}#tw.air circle{opacity:0}.touch #pause[hidden]{display:none!important}.touch #pause[hidden]~*{}
 </style>
 <div id="splash" hidden></div>
+<div id="goo" hidden aria-hidden="true"></div>
 <div id="hud" hidden>
   <div id="pos" class="chip"><div class="big" id="place">6th</div><div id="lap"></div><div id="time">0:00.0</div></div>
   <div id="gap" class="chip" hidden></div>
@@ -235,7 +243,7 @@ const toPad=()=>{location.hash='#pad-';location.reload()};
 const POCKET=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700&&!/TV|Tizen|Web0S/i.test(navigator.userAgent);
 {const q=i=>document.getElementById(i);q('rideT').textContent=POCKET?'Play on this phone':'Play on this computer';q('rideS').textContent='Loading the elephants';if(POCKET){q('phoT').textContent='Play on a big screen';q('phoS').textContent='A TV or computer shows the race. This phone is the controller';q('phones').onclick=toPad}else q('phones').disabled=true}
 /* a phone that scans the code only needs the controller */
-(()=>{const pad=/^#pad(-|$)/.test(location.hash),l=pad?["js/store0.js","js/link.js","js/face.js","js/selfie.js","js/pad.js"]:["js/three.min.js", "a/models.js", "js/core.js", "js/rider.js", "js/actors.js", "js/world.js", "js/solid.js", "js/cloth.js", "js/town.js", "js/audio.js", "js/fx.js", "js/store.js", "js/qr.js", "js/link.js", "js/face.js", "js/selfie.js", "js/net.js", "js/pads.js", "js/face3.js", "js/modes.js", "js/moves.js", "js/ward.js", "js/replay.js", "js/show.js", "js/game.js"];if(pad)document.body.classList.add("aspad");for(const s of l){const e=document.createElement("script");e.src=s;e.async=false;document.body.append(e)}})();
+(()=>{const pad=/^#pad(-|$)/.test(location.hash),l=pad?["js/steady.js","js/store0.js","js/link.js","js/face.js","js/selfie.js","js/pad.js"]:["js/steady.js", "js/three.min.js", "a/models.js", "js/core.js", "js/rider.js", "js/actors.js", "js/world.js", "js/solid.js", "js/cloth.js", "js/town.js", "js/audio.js", "js/fx.js", "js/store.js", "js/qr.js", "js/link.js", "js/face.js", "js/selfie.js", "js/net.js", "js/pads.js", "js/face3.js", "js/modes.js", "js/moves.js", "js/beasts.js", "js/mug.js", "js/ward.js", "js/replay.js", "js/show.js", "js/game.js"];if(pad)document.body.classList.add("aspad");for(const s of l){const e=document.createElement("script");e.src=s+"?v=12261025";e.async=false;document.body.append(e)}})();
 </script>
 </body>
 </html>

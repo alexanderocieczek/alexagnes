@@ -62,11 +62,17 @@ function placeSuns(x,y,z,fx,fz){suns.forEach((l,k)=>{const f=[k?0:14,42,120][k],
  const r=V(SUND.z,0,-SUND.x).normalize(),u=SUND.clone().cross(r),p=V(px,y,pz),a=p.dot(r),b=p.dot(u);p.addScaledVector(r,round(a/ts)*ts-a).addScaledVector(u,round(b/ts)*ts-b);l.target.position.copy(p);l.position.copy(p).addScaledVector(SUND,k==2?230:170);l.target.updateMatrixWorld();l.updateMatrixWorld()});
  suns[1].color.setRGB(G.time.value,G.storm.value,1)}
 /* the widest shadow layer holds buildings and hills only, and is redrawn now and then */
-function splitShadows(){const sm=R.shadowMap,draw_=sm.render.bind(sm);sm.render=(l,s,c)=>{if(sm.autoUpdate&&farDue&&l.includes(suns[2])){farDue=false;const off=SMALL.concat(E.flatMap(e=>[...e.m.ms,...e.m.R.ms]));off.forEach(m=>{m.userData.cs=m.castShadow;m.castShadow=false});LAND.forEach(m=>m.castShadow=true);suns[2].shadow.needsUpdate=true;draw_([suns[2]],s,c);off.forEach(m=>m.castShadow=m.userData.cs);LAND.forEach(m=>m.castShadow=false)}draw_(l.filter(x=>x!==suns[2]),s,c)}}
+function splitShadows(){const sm=R.shadowMap,draw_=sm.render.bind(sm);sm.render=(l,s,c)=>{if(sm.autoUpdate&&farDue&&l.includes(suns[2])){farDue=false;const off=SMALL.concat(E.flatMap(e=>[...e.m.ms,...e.m.R.ms]));off.forEach(m=>{m.userData.cs=m.castShadow;m.castShadow=false});LAND.forEach(m=>m.castShadow=true);suns[2].shadow.needsUpdate=true;draw_([suns[2]],s,c);off.forEach(m=>m.castShadow=m.userData.cs);LAND.forEach(m=>m.castShadow=false)}
+ if(!sm.autoUpdate||!l.includes(suns[0]))return draw_(l.filter(x=>x!==suns[2]),s,c);
+ const m1=suns[1].target.position,dm=hypot(m1.x-MID.x,m1.y-MID.y,m1.z-MID.z);if(--MID.n<=0||dm>9){MID.n=isPhone?3:2;MID.x=m1.x;MID.y=m1.y;MID.z=m1.z;const off=tiny();for(const m of off){m.userData.cs=m.castShadow;m.castShadow=false}suns[1].shadow.needsUpdate=true;draw_([suns[1]],s,c);for(const m of off)m.castShadow=m.userData.cs}
+ for(const n in PT){const m=PT[n].mesh;if(m){m.userData.ct=m.count;m.count=min(m.count,PT[n].nc??m.count)}}draw_([suns[0]],s,c);for(const n in PT){const m=PT[n].mesh;if(m)m.count=m.userData.ct}}}
+const MID={n:0,x:1e9,y:0,z:0};
+/* what is too small to throw a shadow you would notice from far away */
+function tiny(){const o=[];for(const m of SMALL)if(!m.userData.big)o.push(m);for(const e of E){const a=e.m.tn??=(()=>{const a=[];e.m.g.traverse(q=>{if(q.isMesh&&!e.m.ms.includes(q))a.push(q)});return a})();for(const m of a)o.push(m)}return o}
 function boot(){
  R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance',stencil:false});
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=false;
- suns.forEach((l,k)=>{const b=[isPhone?20:22,75,310][k],h=l.shadow;l.castShadow=true;h.mapSize.setScalar(isPhone?1024:2048);Object.assign(h.camera,{left:-b,right:b,top:b,bottom:-b,near:5,far:345});h.bias=0;h.normalBias=[.03,.09,.35][k];h.autoUpdate=k<2;h.needsUpdate=k<2;scene.add(l,l.target)});
+ suns.forEach((l,k)=>{const b=[isPhone?20:22,75,310][k],h=l.shadow;l.castShadow=true;h.mapSize.setScalar(isPhone?1024:2048);Object.assign(h.camera,{left:-b,right:b,top:b,bottom:-b,near:5,far:345});h.bias=0;h.normalBias=[.03,.09,.35][k];h.autoUpdate=k<1;h.needsUpdate=k<1;scene.add(l,l.target)});
  scene.add(fill);splitShadows();
 }
 /* ---------- assets ---------- */
@@ -153,11 +159,13 @@ function mirror(){
  mcam.layers.set(0);MR.pre?.(mcam);R.setRenderTarget(post.refl);R.clear();R.render(scene,mcam);MR.post?.()
 }
 const DOF={am:0,fo:10,ex:1};
-function render(blur=0){
+/* animals and riders nobody can see are left out: far behind the camera, or lost in the haze */
+const _cd=V();function cull(){const o=[];cam.getWorldDirection(_cd);const t=(g,x,z,r)=>{const dx=x-cam.position.x,dz=z-cam.position.z,d=hypot(dx,dz),f=dx*_cd.x+dz*_cd.z;if(g.visible&&(d>r||f<-16&&d>34)){g.visible=false;o.push(g)}};for(const e of E)t(e.m.g,e.x,e.z,420);for(const b of HERD.L)t(b.c.g,b.x,b.z,190);return o}
+function render(blur=0){const hid_=cull();
  const {main,aoT,rayT,mips}=post,u=post.fin.uniforms;R.info.reset();cam.layers.set(0);if(Q.v>0)cam.layers.enable(FINE);const sh=Q.v>=0;R.shadowMap.autoUpdate=true;R.setRenderTarget(main);R.clear();R.render(scene,cam);R.shadowMap.autoUpdate=false;
  {const a=post.lin.uniforms;a.tD.value=main.depthTexture;a.n.value=cam.near;a.f.value=cam.far;draw(post.lin,post.linT)}
  post.copy.uniforms.t.value=main.texture;draw(post.copy,post.grab);
- MR.on=Q.v>0&&MR.near();if(MR.on)mirror();
+ {const o=MR.on;MR.on=Q.v>0&&MR.near();if(MR.on&&(!o||VIEW||(MR.k=(MR.k||0)+1)&1)){for(const m of SMALL){m.userData.vs=m.visible;m.visible=false}mirror();for(const m of SMALL)m.visible=m.userData.vs}}
  cam.layers.set(WET);const ac=R.autoClear;R.autoClear=false;R.setRenderTarget(main);R.render(scene,cam);R.autoClear=ac;cam.layers.set(0);
  if(Q.v>2){const a=post.ao.uniforms;a.tD.value=main.depthTexture;a.iP.value.copy(cam.projectionMatrixInverse);a.px.value.set(1/post.w,1/post.h);a.asp.value=post.w/post.h;draw(post.ao,aoT)}
  u.df.value=DOF.am>.01&&Q.v>1?1:0;if(u.df.value){const a=post.bok.uniforms;a.t.value=main.texture;a.tL.value=post.linT.texture;a.px.value.set(1/post.w,1/post.h).multiplyScalar(post.h/620);a.fo.value=DOF.fo;a.am.value=DOF.am;draw(post.bok,post.bokT)}u.tF.value=post.bokT.texture;u.ex.value=DOF.ex;
@@ -168,9 +176,9 @@ function render(blur=0){
  /* upsample: write each level into its own twin */
  post.tw=post.tw&&post.tw[0].width==mips[0].width&&post.tw[0].height==mips[0].height?post.tw:(post.tw?.forEach(m=>m.dispose()),mips.slice(0,5).map(m=>new T.WebGLRenderTarget(m.width,m.height,{type:T.HalfFloatType,depthBuffer:false})));
  let up=mips[5];for(let i=4;i>=0;i--){const q=post.up.uniforms;q.t.value=up.texture;q.b.value=mips[i].texture;q.px.value.set(1/up.width,1/up.height);draw(post.up,post.tw[i]);up=post.tw[i]}
- u.t.value=main.texture;u.tB.value=up.texture;u.tA.value=aoT.texture;u.tR.value=rayT.texture;u.pa.value.set(1/aoT.width,1/aoT.height);u.ao.value=Q.v>2?1:0;u.bl.value=blur;u.ti.value=(performance.now()/40|0)%97;draw(post.fin,null);
+ u.t.value=main.texture;u.tB.value=up.texture;u.tA.value=aoT.texture;u.tR.value=rayT.texture;u.pa.value.set(1/aoT.width,1/aoT.height);u.ao.value=Q.v>2?1:0;u.bl.value=blur;u.ti.value=(performance.now()/40|0)%97;draw(post.fin,null);for(const g of hid_)g.visible=true;
 }
 /* sharper copies of the main surfaces, fetched after the first ride is ready */
 const HI=['fac_pink','fac_gold','fac_n','pave_c','pave_n','dirt_c','dirt_n'];
 let hiBusy=false;
-async function loadHi(){hiBusy=true;for(const n of HI){try{const im=new Image();im.src='hi/'+n+'.jpg';await im.decode();const t=TX_[n];t.dispose();t.image=im;t.needsUpdate=true;R.initTexture(t);await new Promise(r=>setTimeout(r,120))}catch{break}}setTimeout(()=>hiBusy=false,1500)}
+async function loadHi(){hiBusy=true;for(const n of HI){while(['race','count','replay'].includes(phase))await new Promise(r=>setTimeout(r,700));try{const im=new Image();im.src='hi/'+n+'.jpg';await im.decode();const t=TX_[n];t.dispose();t.image=im;t.needsUpdate=true;R.initTexture(t);await new Promise(r=>setTimeout(r,120))}catch{break}}setTimeout(()=>hiBusy=false,1500)}
