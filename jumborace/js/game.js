@@ -355,17 +355,17 @@ let last=0,gfx=store.get('gfx',0);
 const DPR0=min(devicePixelRatio||1,isPhone?1.35:1.6),LADDER=isPhone?[[2,1],[1,1],[1,.85],[1,.72],[0,.72],[0,.6]]:[[3,1],[2,1],[2,.86],[1,.86],[1,.72],[0,.7],[0,.55]];
 const PACE={lv:gfx?0:isPhone?max(1,store.get('lv',1)-1):max(0,store.get('lv',0)-1),hz:[],p:1/60,skip:1,n:0,err:0,t:0,c:0,calmT:0,no:{},hold:1.5,bad:0,ph:''};
 /* how many pixels this window can afford */
-const sharp=()=>max(.5,min(DPR0,sqrt((isPhone?1.1e6:2.6e6)/max(1,innerWidth*innerHeight)))*LADDER[PACE.lv][1]);
+const sharp=()=>max(.5,min(min(DPR0,sqrt((isPhone?1.1e6:2.6e6)/max(1,innerWidth*innerHeight)))*LADDER[PACE.lv][1],window.BIG?isPhone?1:1.5:9));
 function setLevel(l){l=clamp(l,0,LADDER.length-1);PACE.lv=l;const [q]=LADDER[l];if(Q.v!=q)setQ(q);else size();PACE.hold=1.2;PACE.t=PACE.c=0;store.set('lv',l)}
 function pace(raw){
  if(PACE.hz.length<90){if(raw>.002&&raw<.05)PACE.hz.push(raw);if(PACE.hz.length==90){const a=[...PACE.hz].sort((x,y)=>x-y),m=a[18];PACE.p=[1/144,1/120,1/90,1/75,1/60].reduce((b,x)=>abs(x-m)<abs(b-m)?x:b,1/60);PACE.skip=PACE.p<1/100?2:1}}
  const beat=PACE.p*PACE.skip;
- if(gfx||document.hidden||!document.hasFocus()||hiBusy||raw>.3)return;if(PACE.ph!=phase){PACE.ph=phase;PACE.hold=max(PACE.hold,.8)}if((PACE.hold-=raw)>0)return;if(phase=='wheel'||phase=='replay'||CLIP.busy)return;
+ if(gfx||document.hidden||!(window.BIG||document.hasFocus())||hiBusy||raw>.3)return;if(PACE.ph!=phase){PACE.ph=phase;PACE.hold=max(PACE.hold,.8)}if((PACE.hold-=raw)>0)return;if(phase=='wheel'||phase=='replay'||CLIP.busy)return;
  PACE.t+=raw;PACE.c++;if(PACE.t<1)return;const f=PACE.t/PACE.c/beat;PACE.t=PACE.c=0;if(f>1.12){PACE.calmT=0;if(++PACE.bad>=(f>1.45?1:2)){PACE.bad=0;PACE.no[PACE.lv]=1;if(PACE.lv<LADDER.length-1)setLevel(PACE.lv+(f>1.9?2:1))}}else{PACE.bad=0;/* steady for a while: try sharper again, but never in the middle of a round */if(++PACE.calmT>3&&PACE.lv>0&&!PACE.no[PACE.lv-1]&&(phase=='attract'||phase=='end')){PACE.calmT=0;setLevel(PACE.lv-1)}}}
 const setQ=v=>{Q.v=v;suns.forEach((l,k)=>{const z=v>0?(isPhone?1024:2048):1024;if(l.shadow.mapSize.x!=z){l.shadow.mapSize.setScalar(z);l.shadow.map?.dispose();l.shadow.map=null}});farN=0;size()};
 function loop(t){requestAnimationFrame(loop);let raw=(t-last)/1000;if(raw<=0)return;if(PACE.hz.length>=90&&PACE.skip>1&&raw<PACE.p*(PACE.skip-.5))return;last=t;
  pace(raw);{const b=PACE.p*PACE.skip,n=max(1,round((raw+PACE.err)/b)),s=raw<.2?n*b:raw;PACE.err=clamp(PACE.err+raw-s,-b,b);raw=s}
- const io=INTRO.on();frame(raw);if(io!=INTRO.on())size();if(introCls!=INTRO.on()){introCls=INTRO.on();document.body.classList.toggle('intro',introCls)}if(PADS.split&&!INTRO.on()&&['race','count','pause'].includes(phase)&&PADS.on)PADS.draw(min(raw,.05));else render(PADS.on?0:flash*.14);MUG.draw(min(raw,.05));if(FPS_)fpsShow(raw);CLIP.paint(raw)}
+ const io=INTRO.on();frame(raw);if(io!=INTRO.on())size();if(introCls!=INTRO.on()){introCls=INTRO.on();document.body.classList.toggle('intro',introCls)}if(PADS.split&&!INTRO.on()&&['race','count','pause'].includes(phase)&&PADS.on)PADS.draw(min(raw,.05));else render(PADS.on?0:flash*.14);MUG.draw(min(raw,.05));if(FPS_)fpsShow(raw);if(window.BIG)CAST.paint();CLIP.paint(raw)}
 
 /* ---------- input ---------- */
 const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
@@ -405,7 +405,7 @@ $('pause').onclick=$('resume').onclick=pause;$('road').onclick=()=>{if(phase=='r
 $('ride').onclick=begin;$('go').onclick=()=>selfieThen(()=>{if(phase=='games')gameK=='any'?newShow():single(gameK,twK)});$('next').onclick=onward;$('cardl').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pickCard(b.dataset.k)});$('again2').onclick=()=>{audio();CLIP.forget();$('rl').textContent=clipText(RP.clip);if(RP.begin(()=>{if(phase=='replay')go('end')}))go('replay')};
 $('stable').onclick=()=>{go('menu');drawPick();WARD.draw();keyHelp()};$('pickg').onclick=()=>{go('games');sync();drawGames()};for(const b of ['back','back2'])$(b).onclick=()=>{WARD.calm();if(mode!='race'||tw.k!='plain')attract();else{lineup();go('attract');keyHelp()}};$('dare').onclick=challenge;
 $('clip').onclick=async()=>{const b=$('clip');if(CLIP.blob){const r=await CLIP.save();b.textContent=r=='saved'?'Saved':r=='declined'?'Save video':'Could not save. Try again';if(r=='saved')setTimeout(()=>b.textContent='Save video',2500);return}audio();$('rl').textContent='';CLIP.start(bl=>{b.textContent=bl?'Save video':'Could not record here'})};
-const fail=m=>{$('rideT').textContent=m;$('rideS').textContent='';$('sub').textContent='Try the latest Chrome, Safari or Edge with graphics acceleration turned on.'};
+const fail=m=>{$('rideT').textContent=m;$('rideS').textContent='';$('sub').textContent='Try the latest Chrome, Safari or Edge with graphics acceleration turned on.';window.asTv?.('This screen only shows the game then')};
 (async()=>{
  try{boot()}catch(e){fail('This browser has no 3D graphics');throw e}
  applyGhost();CLIP.ask();const lbl=[$('rideT').textContent,$('rideS').textContent];$('rideS').textContent='Loading the elephants';$('ride').classList.add('busy');makePost();
@@ -413,7 +413,7 @@ const fail=m=>{$('rideT').textContent=m;$('rideS').textContent='';$('sub').textC
  const nap=()=>new Promise(r=>setTimeout(r,30));await nap();pieceTypes();buildWorld();signs();printsUp();for(const o of [FX.o,star])o.layers.set(WET);$('bar').style.transform='scaleX(.88)';await nap();scene.add(FX.o,bits.I,star);DEB.init();makeB();toysUp();
  for(const c of ['#c02050','#1c7a70','#d98a14'])caravan.push(HERD.file(c))
  if(gfx==2){Q.v=1;ratio=.8}else{Q.v=LADDER[PACE.lv][0];ratio=sharp();suns.forEach(l=>l.shadow.mapSize.setScalar(Q.v>0&&!isPhone?2048:1024))}attract();buildPieces();$('bar').style.transform='scaleX(.96)';await nap();frame(.016);R.compile(scene,cam);warm();render(0);
- for(const b of ['ride','stable','pickg','phones'])$(b).disabled=false;PADS.boot();FACE3.boot();if(POCKET)$('phones').onclick=toPad;NET.boot();$('ride').classList.remove('busy');[$('rideT').textContent,$('rideS').textContent]=lbl;show('load',false);
+ window.READY=1;for(const b of ['ride','stable','pickg','phones'])$(b).disabled=false;PADS.boot();FACE3.boot();if(POCKET)$('phones').onclick=toPad;NET.boot();$('ride').classList.remove('busy');[$('rideT').textContent,$('rideS').textContent]=lbl;show('load',false);
 
- requestAnimationFrame(t=>{last=t;loop(t+1)});if(!isPhone&&gfx!=2)setTimeout(loadHi,1500);
+ requestAnimationFrame(t=>{last=t;loop(t+1)});if(window.BIG)CAST.begin();if(!isPhone&&gfx!=2)setTimeout(loadHi,1500);
 })();

@@ -7,7 +7,7 @@ const rng=s=>{s=(s*7919+13)%2147483646+1;const f=()=>(s=s*16807%2147483647)/2147
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 /* phones can throw the picture away in the background: start again, the party opens by itself */
 {const c=document.getElementById('c');let bad=0;c.addEventListener('webglcontextlost',e=>{e.preventDefault();bad=1;if(!document.hidden)setTimeout(()=>location.reload(),300)});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bad)location.reload()})}
-const isPhone=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const isPhone=matchMedia('(pointer:coarse)').matches||!!window.TVB,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SUND=V(.55,.36,-.75).normalize();
 const G={time:{value:0},storm:{value:0},night:{value:0},rain:{value:0},feet:{value:Array.from({length:7},()=>new T.Vector4(0,-99,0,0))}};
 const WET=2,FINE=3;/* layers: drawn after opaque; skipped in reflections */

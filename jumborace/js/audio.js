@@ -2,7 +2,7 @@
 let AC,out,noise,muted=false,beat=0,nextB=0,windG;
 function audio(){
  if(AC){AC.resume();return}
- try{AC=new (window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.gain.value=muted?0:.72;const c=AC.createDynamicsCompressor();out.connect(c);c.connect(AC.destination);
+ try{AC=new (window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.gain.value=muted?0:.72;const c=AC.createDynamicsCompressor();out.connect(c);c.connect(window.BIG?audio.tv=AC.createMediaStreamDestination():AC.destination);
  noise=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;
  const w=AC.createBufferSource(),f=AC.createBiquadFilter();windG=AC.createGain();windG.gain.value=0;w.buffer=noise;w.loop=true;f.type='bandpass';f.frequency.value=520;f.Q.value=.7;w.connect(f);f.connect(windG);windG.connect(out);w.start()}catch{AC=null}
 }

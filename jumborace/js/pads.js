@@ -4,10 +4,11 @@ const PADS=(()=>{
  const P={on:0,list:[],split:0};let net=null,code='',sT=0,seen={},cardT=0,vw=0,vh=0,box=[],dv=null,startB=0,nextB=0,ph0='',stop_=null;
  const num=(v,a,b,d=0)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):d,clean=s=>(typeof s=='string'?s:'').slice(0,40).replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,12);
  const blank=id=>({id,n:'',x:0,y:0,m:0,k:{},j:0,t:0,w:0,bz:0,say:'',sayT:0,cards:null,got:0,photo:null});
- async function open(){
-  if(P.on)return go('pads');code=LINK.code(5);go('pads');$('pcode').textContent=code;$('psay').textContent='Getting ready';$('pgo').hidden=true;drawQR();let r=null;let L_=null,why='';stop_={};try{L_=await LINK.open(code,{host:true,max:5,stop:stop_});r=L_.room('pad');r.leave=()=>L_.leave()}catch(e){why=e}
+ /* with a code: this device runs the game and a TV elsewhere shows it */
+ async function open(to){
+  if(P.on)return go('pads');code=to||LINK.code(5);go('pads');$('pcode').textContent=code;$('psay').textContent='Getting ready';$('pgo').hidden=true;drawQR();let r=null;let L_=null,why='';stop_={};try{L_=await LINK.open(code,to?{run:1,stop:stop_,on:s=>CAST.state(s)}:{host:true,max:5,stop:stop_});r=L_.room('pad');r.leave=()=>L_.leave()}catch(e){why=e}
   if(phase!='pads'){r?.leave();return}if(!r){$('psay').textContent=LINK.why(why)+' You can still use this keyboard.'}
-  stop_=null;net=r;LINK.awake();net?.set({v:'h',go:1});P.on=1;seen={};say();list()}
+  stop_=null;net=r;LINK.awake();net?.set({v:'h',go:1});P.on=1;if(to&&L_)CAST.link(L_);seen={};say();list()}
  const url=()=>`${SHARE}#pad-${code}`;
  const drawQR=()=>LINK.qr($('qr'),url());
  const say=()=>{if(phase!='pads')return;const n=P.list.length;$('psay').textContent=n?n<4?`${n} ${n==1?'rider':'riders'} in. Room for ${4-n} more.`:'All four saddles are taken.':net?`Scan this with your phone camera. Or open ${SHARE.replace(/^https?:\/\//,'').replace(/\/$/,'')} on your phone, tap Play on a big screen and type the code.`:'Press K to ride with this keyboard.'};
@@ -63,8 +64,8 @@ const PADS=(()=>{
   if(!net||(sT-=dt)>0)return;sT=.12;const s={};for(const b of P.list){if(b.id=='kb')continue;const i=P.list.indexOf(b),e=E.find(e=>e.pad==b.id),o={i,c:PCOL[i][0],z:b.bz%1000,s:b.say,pv:b.pv||0};if(e&&['race','count'].includes(phase)){const [q,l]=line(e);o.b=q;o.l=l;o.t=round(e.temper);o.r=e.rod>0?1:0;o.o=round(min(1,e.boost/BD)*100);o.h=e.item||(e.hold?'throw':'trunk');o.go=mode!='far'||e==me?1:0}if(b.cards&&phase=='end'&&SHOW&&SHOW.k<SHOW.n){o.k=b.cards;o.kn=cardN;o.g=b.got||0}s[b.id]=o}
   const more=SHOW&&SHOW.k<SHOW.n;net.set({v:'h',ph:phase,m:GM[mode].n,md:mode,sh:shared()?1:0,s,fin:phase=='end'&&!more?1:0,first:P.list.find(b=>b.id!='kb')?.id||''})};
  function start(){if(!P.list.length)return;newShow()}
- P.boot=()=>{$('phones').onclick=()=>{audio();open()};$('kbj').onclick=kb;$('pgo').onclick=start;$('pback').onclick=()=>{close();go('attract');keyHelp()}};
- P.close=close;P.kb=kb;return P})();
+ P.boot=()=>{$('phones').onclick=()=>{audio();open()};$('totv').onclick=()=>{$('totv').hidden=true;$('tvi').hidden=false;$('tvc').focus()};$('tvc').oninput=()=>{const c=$('tvc').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length==5){location.hash='#run-'+c;location.reload()}};$('tvc').onkeydown=e=>e.stopPropagation();$('kbj').onclick=kb;$('pgo').onclick=start;$('pback').onclick=()=>{close();go('attract');keyHelp()}};
+ P.close=close;P.kb=kb;P.open=open;return P})();
 let VIEW=null;
 /* look through another rider's eyes for a moment */
 function as(e,f){const p=me;if(p==e)return f();vsave(p);vload(e);let r;try{r=f()}finally{vsave(e);vload(p)}return r}
