@@ -81,7 +81,8 @@ function boot(){
 const TX_={};let loaded=0,total=1;
 const FILES=['sand_c','sand_n','dirt_c','dirt_n','pave_c','pave_n','wall_c','wall_n','fac_pink','fac_gold','fac_n','fac_h','skin_c','plas_c','plas_n','water_n','sky'].map(n=>n+'.jpg').concat(['leaf','fan','cloth','paint'].map(n=>n+'.webp'));
 function loadAssets(on){
- total=FILES.length;return Promise.all(FILES.map(f=>new Promise((ok,no)=>{const n=f.split('.')[0],im=new Image();im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=isPhone?4:8;if(!/_n$|skin/.test(n))t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;TX_[n]=t;on(++loaded/total);ok()};im.onerror=()=>no(new Error(f));im.src='a/'+f})));
+ /* a picture that fails is asked for again. Called a second time it only gets what is still missing */
+ total=FILES.length;return Promise.all(FILES.filter(f=>!TX_[f.split('.')[0]]).map(f=>new Promise((ok,no)=>{const n=f.split('.')[0],im=new Image();let k=0;im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=isPhone?4:8;if(!/_n$|skin/.test(n))t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;TX_[n]=t;on(++loaded/total);ok()};im.onerror=()=>{if(k>=4)return no(new Error(f));setTimeout(()=>im.src='a/'+f+'?r='+Date.now(),[400,1200,3000,6000][k++])};im.src='a/'+f})));
 }
 /* ---------- materials ---------- */
 const TRI_V=`vWP=(modelMatrix*

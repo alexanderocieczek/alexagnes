@@ -54,11 +54,11 @@ function elephant(o,hero){
  const on=(m,bone,x=0,y=0,z=0)=>{const r=B[bone].userData.r;m.position.set(x-r[0],y-r[1],z-r[2]);B[bone].add(m);m.castShadow=true;return m};
  const tx=brocade(o.cloth,o.trim,hero?1024:512,hero?768:384),cm=new T.MeshStandardMaterial({map:tx.map,roughnessMap:tx.pbr,metalnessMap:tx.pbr,metalness:1,roughness:1,bumpMap:tx.pbr,bumpScale:1.6,side:T.DoubleSide,alphaTest:.4});
  E.wind={value:0};cm.onBeforeCompile=s=>{s.uniforms.uW=E.wind;s.uniforms.uTm=G.time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uW,uTm;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat hem=pow(clamp(1.-uv.y,0.,1.),2.5);transformed+=normal*hem*(.05*sin(uTm*9.+position.z*4.+position.x*2.)*uW+.03*uW);transformed.z-=hem*.12*uW;')};
- const cl=on(new T.Mesh(clothGeo(),cm),'body');cl.receiveShadow=true;
+ const cl=E.cl=on(new T.Mesh(clothGeo(),cm),'body');cl.receiveShadow=true;
  for(const s of [-1,1]){const e=on(new T.Mesh(elephant.eye??=new T.SphereGeometry(.07,16,12),elephant.em??=new T.MeshPhysicalMaterial({color:'#2a1206',roughness:.08,clearcoat:1})),'head',s*.512,2.925,2.31)}
  garG??={};garG[+!!hero]??=(()=>{const g=new T.IcosahedronGeometry(.075,hero?1:0),P=[],N=[],C=[],a=new T.Color('#ff8a0c'),b=new T.Color('#ffc21a');M.garland.forEach((p,i)=>{for(const k of [0,1]){const q=g.clone().translate(p[0]*(1+.05*k),p[1]-.11*k,p[2]+.05*k);const c=(i>>1)%4==3?b:a;P.push(...q.attributes.position.array);N.push(...g.attributes.normal.array);for(let j=0;j<q.attributes.position.count;j++)C.push(c.r,c.g,c.b)}});const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(C,3));return o})();
  on(new T.Mesh(garG[+!!hero],elephant.gm??=new T.MeshStandardMaterial({vertexColors:true,roughness:.9})),'neck');
- const cu=on(new T.Mesh(new T.CapsuleGeometry(.4,.42,6,20).rotateX(PI/2).scale(1.15,.36,1),new T.MeshStandardMaterial({color:o.trim,roughness:.6})),'body',0,3.36,.32);
+ const cu=E.cu=on(new T.Mesh(new T.CapsuleGeometry(.4,.42,6,20).rotateX(PI/2).scale(1.15,.36,1),new T.MeshStandardMaterial({color:o.trim,roughness:.6})),'body',0,3.36,.32);
  for(const z of [-.24,.24]){const t=new T.Mesh(new T.TorusGeometry(.42,.035,8,28).scale(1.12,.38,1),goldM());t.position.z=z;cu.add(t)}
  for(const f of ['fL','fR'])for(let i=0;i<2;i++)on(new T.Mesh(elephant.an??=new T.TorusGeometry(.225,.024,8,26).rotateX(PI/2),goldM()),f+'1',(f=='fL'?1:-1)*.47,.5+i*.075,.93);
  const Rr=mkRider(o.turban||o.cloth,hero);E.R=Rr;E.seat=V(0,3.50-b0[1],.50-b0[2]);Rr.g.position.copy(E.seat);B.body.add(Rr.g);

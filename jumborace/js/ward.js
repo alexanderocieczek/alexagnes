@@ -27,7 +27,7 @@ const WARD=(()=>{
   {id:'brolly',s:'stick',n:'Umbrella',c:200,m:()=>G_([[cy(.02,.02,1.4,8),std('#5a3018'),[0,-.6,0]],...[...Array(8)].map((_,i)=>[new T.CylinderGeometry(.03,.62,.32,1,1,true,i*PI/4,PI/4+.02),std(i%2?'#fff1d6':'#e0205c',{side:T.DoubleSide}),[0,-1.3,0],[PI,0,0]])])},
   {id:'petals',s:'trail',n:'Petal trail',c:90},{id:'bubbles',s:'trail',n:'Bubble trail',c:160},{id:'sparks',s:'trail',n:'Spark trail',c:240},{id:'holi',s:'trail',n:'Holi trail',c:320}];
  const by=Object.fromEntries(L.map(i=>[i.id,i])),SL_={hat:'Rider hat',eyes:'Glasses',top:'On the head',cloth:'Cloth',coat:'Skin',stick:'Stick',trail:'Trail'};
- let own=store.get('own',[]),on=store.get('on',{}),coins=store.get('coins',0),tries=null;
+ let own=store.get('own',[]),on=store.get('on',{}),coins=store.get('coins',0),tries=null,tT=0;
  const cur=()=>({...on,...(tries||{})});
  /* the look as a short code, so friends can see it */
  const code=()=>Object.values(on).filter(k=>by[k]).join('.'),fromCode=c=>{const o={};for(const k of String(c||'').slice(0,90).split('.'))if(by[k])o[by[k].s]=k;return o};
@@ -45,10 +45,12 @@ const WARD=(()=>{
  const save=()=>{store.set('own',own);store.set('on',on);store.set('coins',coins)};
  function earn(n){coins+=round(n);save();coinUp()}
  const coinUp=()=>{for(const e of document.querySelectorAll('.coins'))e.textContent=coins.toLocaleString('en-US')};
- function tap(id){const it=by[id];tries=null;if(own.includes(id)){on[it.s]=on[it.s]==id?undefined:id;save();said('')}else if(coins>=it.c){coins-=it.c;own.push(id);on[it.s]=id;save();coinUp();said(it.n+' is yours');[660,880,1320].forEach((f,i)=>tone(f,f*1.01,.16,.2,'triangle',i*.07))}else{tries={[it.s]:id};said(`Trying it on. ${it.c-coins} more coins to keep it`)}lineup();draw()}
+ /* the first tap only tries it on, a second one buys it */
+ const trying=id=>tries&&tries[by[id].s]==id;
+ function tap(id){const it=by[id],sure=trying(id);if(sure&&coins>=it.c&&performance.now()-tT<350)return;tries=null;if(own.includes(id)){on[it.s]=on[it.s]==id?undefined:id;save();said('')}else if(sure&&coins>=it.c){coins-=it.c;own.push(id);on[it.s]=id;save();coinUp();said(it.n+' is yours');[660,880,1320].forEach((f,i)=>tone(f,f*1.01,.16,.2,'triangle',i*.07))}else{tries={[it.s]:id};tT=performance.now();said(coins>=it.c?`Trying it on. Tap again to buy it for ${it.c} coins`:`Trying it on. ${it.c-coins} more coins to keep it`)}lineup();draw()}
  const said=s=>$('wsay').textContent=s;
- function draw(){coinUp();const w=cur();$('ward').innerHTML=Object.entries(SL_).map(([s,n])=>`<div class="wr"><h3>${n}</h3><div>${L.filter(i=>i.s==s).map(i=>`<button class="it${own.includes(i.id)?' own':''}" data-i="${i.id}" aria-pressed="${w[s]==i.id}">${i.n}${own.includes(i.id)?'':`<b>${i.c}</b>`}</button>`).join('')}</div></div>`).join('')}
- return {L,by,cur,code,fromCode,paint,dress,trail,fly,earn,tap,draw,coinUp,get coins(){return coins},set coins(v){coins=v},own,save,calm(){tries=null},said}
+ function draw(){coinUp();const w=cur();$('ward').innerHTML=Object.entries(SL_).map(([s,n])=>`<div class="wr"><h3>${n}</h3><div>${L.filter(i=>i.s==s).map(i=>`<button class="it${own.includes(i.id)?' own':''}" data-i="${i.id}" aria-pressed="${w[s]==i.id}">${i.n}${own.includes(i.id)?'':`<b>${trying(i.id)&&coins>=i.c?`Buy for ${i.c} coins`:i.c}</b>`}</button>`).join('')}</div></div>`).join('')}
+ return {L,by,cur,code,fromCode,paint,dress,trail,fly,earn,tap,draw,coinUp,get coins(){return coins},set coins(v){coins=v},own,save,calm(){tries=null;tryE=-1},said}
 })();
 
 /* ---------- three small tasks a day ---------- */

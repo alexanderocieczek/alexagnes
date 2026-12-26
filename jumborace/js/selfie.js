@@ -1,6 +1,6 @@
 /* Selfie time: the front camera in an oval, one tap, done. The picture stays on this device until you join a party */
 const SELFIE=(()=>{
- let box=null,v,go_,again,last,skip,pick,msg,pv,st=null,done=null,shot=null,isOn=false;const ZM=1.3;
+ let box=null,v,go_,again,last,skip,pick,msg,pv,st=null,done=null,shot=null,isOn=false,seen=false;const ZM=1.3;
  function ui(){box=document.createElement('div');box.id='selfie';box.innerHTML=`<style>#selfie{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;display:grid;place-items:center;background:#2a0818;color:#fff1d6;font:500 17px/1.35 Mukta,system-ui,sans-serif;overflow-y:auto;touch-action:pan-y;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}#selfie[hidden],#selfie [hidden]{display:none!important}
 #selfie>div{display:grid;gap:12px;justify-items:center;width:min(360px,100%)}#selfie h2{font:400 34px/1 "Rozha One",Georgia,serif;margin:0}#selfie p{margin:0;text-align:center;min-height:23px}
 #selfie .fr{position:relative;width:min(300px,78vw,calc(56vh*.815));aspect-ratio:300/368;border-radius:26px;overflow:hidden;background:#1c0510;box-shadow:0 0 0 5px #ffb21a}#selfie video,#selfie canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}#selfie video{transform:scale(-${ZM},${ZM})}#selfie canvas{transform:scaleX(-1)}#selfie svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
@@ -21,7 +21,7 @@ const SELFIE=(()=>{
  function snap(){const w=v.videoWidth,h=v.videoHeight;if(!w)return;const f=box.querySelector('.fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');shot=FACE.from(v,w,h,ZM,pv);face(1);msg.textContent='Ready to ride?';go_.textContent='Use this one';again.hidden=false;last.hidden=true;skip.hidden=true;try{navigator.vibrate?.(30)}catch{}}
  function finish(r){const d=done;done=null;isOn=false;stop();shot=null;box.hidden=true;d?.(r)}
  /* resolves to a new face, 'last' to keep the one from before, or null for the painted face */
- function ask(){if(isOn)finish(null);if(!box)ui();box.hidden=false;isOn=true;shot=null;const s=store.get('faces',null);if(s)box.querySelector('.lt img').src=s;return new Promise(ok=>{done=ok;live();go_.focus({preventScroll:true})})}
+ function ask(){if(isOn)finish(null);if(!box)ui();box.hidden=false;isOn=true;shot=null;const s=store.get('faces',null);if(s)box.querySelector('.lt img').src=s;return new Promise(ok=>{done=r=>{seen=true;ok(r)};live();go_.focus({preventScroll:true})})}
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&isOn&&!shot)stop();else if(!document.hidden&&isOn&&!shot&&!st)live()});
- return {ask,close:()=>{if(isOn)finish('last')},get on(){return isOn}}
+ return {ask,close:()=>{if(isOn)finish('last')},get on(){return isOn},get seen(){return seen}}
 })();

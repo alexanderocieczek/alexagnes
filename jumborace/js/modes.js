@@ -96,7 +96,13 @@ function dressCourse(){
 }
 
 /* ---------- the polo ground ---------- */
-const BR=2.15,GW=9.6,GH=6.6,BL={on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,q:new T.Quaternion(),s:[0,0],goal:0},HB={e:null,t:0,T:0,cd:0},TEAMC=['#e0205c','#0f8f8a'];
+const BR=2.15,GW=9.6,GH=6.6,BL={on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,q:new T.Quaternion(),s:[0,0],goal:0},HB={e:null,t:0,T:0,cd:0},TEAMC=['#e0205c','#0f8f8a'],TEAMN=['pink','teal'],KITS=[];
+/* football: cloth, cushion, shirt and scarf in the colour of the side, on top of whatever the elephant normally wears */
+function kit(e){const t=e.team,m=e.m,c=m.cl.material,k=KITS[t]??=brocade(TEAMC[t],t?'#0a5f5c':'#a01043',512,384),R=m.R;m.ko??={map:c.map,pbr:c.roughnessMap,cu:m.cu.material.color.clone(),ri:R.mat.userData.tint.value.clone(),sc:R.sc.m.material.color.clone()};
+ c.map=k.map;c.roughnessMap=c.metalnessMap=c.bumpMap=k.pbr;m.cu.material.color.set(TEAMC[t]);R.mat.userData.tint.value.set(TEAMC[t]).multiplyScalar(1.25);R.sc.m.material.color.set(TEAMC[t]);e.o={...e.o,cloth:TEAMC[t],turban:TEAMC[t]}}
+function unkit(m){const o=m.ko;if(!o)return;m.ko=null;const c=m.cl.material;c.map=o.map;c.roughnessMap=c.metalnessMap=c.bumpMap=o.pbr;m.cu.material.color.copy(o.cu);m.R.mat.userData.tint.value.copy(o.ri);m.R.sc.m.material.color.copy(o.sc)}
+/* said once at kick-off */
+const sides=()=>{if(PADS.on){for(const e of PADS.hum())PADS.toast(e,`The ${TEAMN[e.team]} goal is yours`,2.4);if(!PADS.split)PADS.toast(null,'Score in the other colour',2.4)}else toast(`The ${TEAMN[me.team]} goal is yours. Score in ${TEAMN[1-me.team]}`,2.6)};
 let ballM,barrelM,ringM,arrowM;
 function arena(r){
  const y=PO.y,t=canvasTex(1024,700,(c,w,h)=>{const sx=w/88,sz=h/60,X_=a=>w/2+a*sx,Z_=a=>h/2+a*sz;for(let i=0;i<11;i++){c.fillStyle=i%2?'#7d8f3c':'#6b8034';c.fillRect(i*w/11,0,w/11+1,h)}
@@ -142,7 +148,7 @@ function stepBall(dt){
  if(on&&sp>9&&random()<.6)FX.emit(SMOKE,b.x+rd(1),PO.y+.3,b.z+rd(1),rd(2),1,rd(2),.8,2,.8,'#c8b078',.35);
  ballM.position.set(b.x,b.y,b.z);ballM.quaternion.copy(b.q);
 }
-function goal(t){const b=BL,e=b.last;b.s[t]++;b.goal=2.4;const mine=me.team==t;if(e){e.team==t?e.goals=(e.goals||0)+1:0;if(e==me&&e.team==t){stats.goals=(stats.goals||0)+1}}toast(e==me?(mine?'You scored!':'Own goal!'):mine?`${e?.name||'Your team'} scores!`:'They scored',1.5);cheer(2.6,mine?.24:.1);trumpet(.26,mine?1.15:.75,1);slow=.35;RP.mark(5.5,e==me?mine?'What a goal':'Own goal of the year':mine?'Goal':'Goal against you');RP.ev('goal',b.x,b.y,b.z,t);goalFx(b.x,b.y,b.z,t)}
+function goal(t){const b=BL,e=b.last;b.s[t]++;b.goal=2.4;const mine=me.team==t,own=e&&e.team!=t;if(e){e.team==t?e.goals=(e.goals||0)+1:0;if(e==me&&e.team==t){stats.goals=(stats.goals||0)+1}}toast(own?e==me?'Own goal!':`Own goal by ${e.name}!`:e==me?'You scored!':mine?`${e?.name||'Your team'} scores!`:'They scored',1.5);cheer(2.6,mine?.24:.1);trumpet(.26,mine?1.15:.75,1);slow=.35;RP.mark(5.5,own?'Own goal of the year':e==me?'What a goal':mine?'Goal':'Goal against you');RP.ev('goal',b.x,b.y,b.z,t);goalFx(b.x,b.y,b.z,t)}
 function goalFx(x,y,z,t){for(let k=0;k<70;k++)FX.emit(PETAL,x+rd(4),y+random()*4,z+rd(6),rd(14),8+random()*12,rd(14),.24,0,2.6,k%2?TEAMC[t]:'#ffd23c',1,9,1);for(let k=0;k<24;k++)FX.emit(SMOKE,x+rd(3),y,z+rd(5),rd(9),3+random()*6,rd(9),1.6,2.6,1.9,k%2?TEAMC[t]:'#ffc531',.7)}
 const slew=(e,x,z)=>wrap(atan2(x-e.x,z-e.z)-e.th),goTo=(e,x,z)=>{const a=slew(e,x,z);return {steer:clamp(-a*2.4,-1,1),brake:abs(a)>1.1&&e.v>9?1:0,a}};
 function ballBrain(e,d){
@@ -238,9 +244,11 @@ const GM={
   hud:()=>{const l=[...E].filter(e=>e!=me).sort(GM.far.sort)[0];return {big:(FL.on?FL.d:FL.best).toFixed(0)+' m',lab:FL.on==1?(FL.flaps?`${FL.flaps} ${FL.flaps==1?'flap':'flaps'} left`:'No flaps left'):FL.best?'Your best so far':'Whack to run up',time:`Throw ${min(GM.far.tries,FL.n+1)} of ${GM.far.tries}`,gap:[`${l.name} leads with ${(l.dist||0).toFixed(0)} m`,FL.best>l.dist?1:0]}}},
  ball:{n:'Elephant football',s:'Three against three, one very big ball',how:'Push the ball into their goal. Space gives it a whack.',tough:'Push the ball into their goal',tw:['plain','moon','giant','tiny','ghee','bounce','heads','bombs','rain','night','chilli'],time:60,arena:1,topK:.76,turnK:1.45,
   place(e,j){const t=e.team,k=E.filter(o=>o.team==t).sort((a,b)=>a.id<b.id?-1:1).indexOf(e),s=t?-1:1,x=PO.x-s*(15+k*6),z=PO.z+[0,-11,11][k%3];const o=[x,z,s*PI/2,PO.y+.1,near(x,z).i,0];Object.assign(e,{x,z,y:PO.y+.1,th:o[2],ph:o[2],v:0,air:0,vy:0,boost:0,temper:min(e.temper,50),tan:0,back:0});if(e==me){camYaw=e.th;camY=null}return o},
+  /* after the whistle: everyone in the middle, the ball well behind them, so the camera has nothing to run into */
+  podium(){const L=[...E].sort((a,b)=>(b==me)-(a==me)||(b.team==me.team)-(a.team==me.team)||(a.id<b.id?-1:1)),S=[[0,0],[-5.4,-4.2],[5.4,-4.2],[-9.6,-9.4],[0,-10.4],[9.6,-9.4]],k=max(.8,tw.sc);L.forEach((e,j)=>{const x=PO.x+S[j][0]*k,z=PO.z+S[j][1]*k;Object.assign(e,{x,z,y:PO.y+.1,i:near(x,z).i,th:0,ph:0,v:0,vy:0,air:0,tan:0,tum:0,flop:0,rod:0})});Object.assign(BL,{x:PO.x-15,y:PO.y+.1+BR,z:PO.z-17,vx:0,vy:0,vz:0,goal:0});ballM.position.set(BL.x,BL.y,BL.z);ringM.visible=false},
   teams(){const h=E.filter(e=>e==me||e.net||e.pad),b=E.filter(e=>!h.includes(e));h.sort((a,c)=>(a.pid||'')<(c.pid||'')?-1:1);[...h,...(h.length%2?[b[0],...b.slice(1)]:b)].forEach((e,i)=>e.team=h.length<2?(e==me||e==b[0]||e==b[1]?0:1):i%2)},
-  init(){BL.on=1;BL.s=[0,0];ballM.visible=true;ballHome();BL.y=PO.y+BR+2;E.forEach(e=>{e.goals=0;e.touch=0});ballM.position.set(BL.x,BL.y,BL.z)},clean(){BL.on=0;ballM.visible=false;ringM.visible=false},
-  brain:ballBrain,tick(d){stepBall(d);if((this.rt=(this.rt||0)-d)<0){this.rt=.35;for(const t of [0,1]){const L=E.filter(e=>e.team==t).sort((a,b)=>hypot(a.x-BL.x,a.z-BL.z)-hypot(b.x-BL.x,b.z-BL.z));L.forEach((e,i)=>e.role=i)}}for(const e of E)arenaEdge(e,d);ringM.visible=true;ringM.position.set(BL.x,PO.y+.2,BL.z);ringM.scale.setScalar(BR+.5+.15*sin(tNow*5)+max(0,BL.y-PO.y-BR)*.12)},
+  init(){BL.on=1;BL.s=[0,0];E.forEach(kit);this.said=0;ballM.visible=true;ballHome();BL.y=PO.y+BR+2;E.forEach(e=>{e.goals=0;e.touch=0});ballM.position.set(BL.x,BL.y,BL.z)},clean(){BL.on=0;ballM.visible=false;ringM.visible=false},
+  brain:ballBrain,tick(d){if(!this.said&&raceT>1){this.said=1;sides()}stepBall(d);if((this.rt=(this.rt||0)-d)<0){this.rt=.35;for(const t of [0,1]){const L=E.filter(e=>e.team==t).sort((a,b)=>hypot(a.x-BL.x,a.z-BL.z)-hypot(b.x-BL.x,b.z-BL.z));L.forEach((e,i)=>e.role=i)}}for(const e of E)arenaEdge(e,d);ringM.visible=true;ringM.position.set(BL.x,PO.y+.2,BL.z);ringM.scale.setScalar(BR+.5+.15*sin(tNow*5)+max(0,BL.y-PO.y-BR)*.12)},
   sort:(a,b)=>BL.s[b.team]-BL.s[a.team]||(b.goals||0)-(a.goals||0)||(b.touch||0)-(a.touch||0),res:e=>`${BL.s[e.team]} : ${BL.s[1-e.team]}${e.goals?`, scored ${e.goals}`:''}`,hud:()=>{const a=BL.s[me.team],b=BL.s[1-me.team];return {big:`${a} : ${b}`,lab:a>b?'You are ahead':a<b?'You are behind':'Level',time:clock(limT),gap:null}}},
  bomb:{n:'Pass the firework',s:'Do not be holding it when it goes off',how:'If you have the firework, bump someone. If not, run.',tough:'Got the firework? Bump someone. If not, run',tw:['plain','tiny','ghee','bounce','moon','giant','heads','bombs','rain','night','chilli'],arena:1,topK:.8,turnK:1.45,
   place(e,j){const a=j/6*2*PI+.5,x=PO.x+cos(a)*19,z=PO.z+sin(a)*15;return [x,z,atan2(PO.x-x,PO.z-z),PO.y+.1,near(x,z).i,0]},

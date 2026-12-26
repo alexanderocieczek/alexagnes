@@ -45,6 +45,7 @@ const RP=(()=>{
 const clipText=c=>c.l=='smash'||c.l=='Bouncing'?(c.v>800?money(c.v)+' in one go':'That was the stall'):c.l;
 
 /* ---------- a tall video, ready to post ---------- */
+const SITE='alexagnes.com/jumborace';
 const CLIP=(()=>{
  let rec=null,cv,cx,blob=null,ext='mp4',busy=false,dl=null,known=false;
  const can=()=>typeof MediaRecorder!='undefined'&&!!HTMLCanvasElement.prototype.captureStream;
@@ -55,8 +56,8 @@ const CLIP=(()=>{
   rec.onstop=()=>{if(start.d){out.disconnect(start.d);start.d=null}s.getTracks().forEach(t=>t.stop());rec=null;busy=false;blob=parts.length?new Blob(parts,{type:m.split(';')[0]}):null;sized=0;size();done(blob)};
   sized=1;size();const k0=start.k=(start.k||0)+1;RP.begin(()=>{tail=1.1},{rec:1});tail=0;lab=clipText(RP.clip);go('replay');rec.start(400);return k0}
  let sized=0,tail=0,lab='';
- function paint(dt){if(!rec)return;const c=$('c');cx.drawImage(c,0,0,c.width,c.height,0,0,720,1280);const g=cx.createLinearGradient(0,0,0,300);g.addColorStop(0,'#2a0818d0');g.addColorStop(1,'#2a081800');cx.fillStyle=g;cx.fillRect(0,0,720,300);const h=cx.createLinearGradient(0,1020,0,1280);h.addColorStop(0,'#2a081800');h.addColorStop(1,'#2a0818d8');cx.fillStyle=h;cx.fillRect(0,1020,720,260);
-  cx.textAlign='center';cx.fillStyle='#fff1d6';let z=84;do{cx.font=`${z}px "Rozha One",Georgia,serif`;z-=4}while(cx.measureText(lab).width>650&&z>34);cx.lineWidth=12;cx.strokeStyle='#3a0b22';cx.lineJoin='round';cx.strokeText(lab,360,150);cx.fillText(lab,360,150);cx.font='46px "Rozha One",Georgia,serif';cx.fillStyle='#ffb21a';cx.strokeText('Jumbo Grand Prix',360,1190);cx.fillText('Jumbo Grand Prix',360,1190);cx.font='600 27px Mukta,sans-serif';cx.fillStyle='#fff1d6';cx.fillText('One elephant. One stick. It hits back.',360,1234);
+ function paint(dt){if(!rec)return;const c=$('c');cx.drawImage(c,0,0,c.width,c.height,0,0,720,1280);const g=cx.createLinearGradient(0,0,0,300);g.addColorStop(0,'#2a0818d0');g.addColorStop(1,'#2a081800');cx.fillStyle=g;cx.fillRect(0,0,720,300);const h=cx.createLinearGradient(0,980,0,1280);h.addColorStop(0,'#2a081800');h.addColorStop(.7,'#2a0818cc');h.addColorStop(1,'#2a0818e8');cx.fillStyle=h;cx.fillRect(0,980,720,300);
+  cx.textAlign='center';cx.fillStyle='#fff1d6';let z=84;do{cx.font=`${z}px "Rozha One",Georgia,serif`;z-=4}while(cx.measureText(lab).width>650&&z>34);cx.lineWidth=12;cx.strokeStyle='#3a0b22';cx.lineJoin='round';cx.strokeText(lab,360,150);cx.fillText(lab,360,150);cx.font='46px "Rozha One",Georgia,serif';cx.fillStyle='#ffb21a';cx.strokeText('Jumbo Grand Prix',360,1138);cx.fillText('Jumbo Grand Prix',360,1138);cx.font='600 27px Mukta,sans-serif';cx.fillStyle='#fff1d6';cx.fillText('One elephant. One stick. It hits back.',360,1178);cx.font='700 40px Mukta,sans-serif';cx.lineWidth=9;cx.strokeText(SITE,360,1236);cx.fillText(SITE,360,1236);
   if(tail>0&&(tail-=dt)<=0){rec.stop();go('end')}}
  async function save(){if(!blob)return 'none';const name='jumbo-'+lab.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'.'+ext;
   if(dl){try{await dl.save({filename:name,data:blob});return 'saved'}catch(e){return e?.code||'failed'}}

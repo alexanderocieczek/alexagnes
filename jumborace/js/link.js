@@ -4,7 +4,7 @@
 const RELAY=[];
 const LINK=(()=>{
  const PRE='alexagnes-jumbo-',ROOMS=['jumbo','face','pad'],ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...RELAY];
- let lib=null;const need=()=>window.Peer?Promise.resolve():lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=(window.OLDB?'old/':'')+'js/peerjs.min.js';s.onload=ok;s.onerror=()=>{lib=null;s.remove();no('broker')};document.head.append(s)});
+ let lib=null;const need=()=>window.Peer?Promise.resolve():lib??=new Promise((ok,no)=>{let k=0;const get=()=>{const s=document.createElement('script');s.src=(window.OLDB?'old/':'')+'js/peerjs.min.js'+(k?'?r='+k:'');s.onload=ok;s.onerror=()=>{s.remove();if(k<3)setTimeout(get,[400,1200,3000][k++]);else{lib=null;no('broker')}};document.head.append(s)};get()});
  const hex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join(''),isO=o=>o&&typeof o=='object'&&!Array.isArray(o),AB='abcdefghjkmnpqrstuvwxyz23456789';
  /* the same seat again after a reload */
  const ses={get:k=>{try{return JSON.parse(sessionStorage.getItem('jumbo2.'+k))}catch{return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem('jumbo2.'+k):sessionStorage.setItem('jumbo2.'+k,JSON.stringify(v))}catch{}}};

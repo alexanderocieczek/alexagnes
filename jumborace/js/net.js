@@ -28,7 +28,7 @@ const NET=(()=>{
  function elect(dt){hostId=link.hub;N_.guest=hostId==N_.id?0:1;return others()}
  /* ---- the lobby: ride alone, or add friends first ---- */
  let gated=null;
- function gate(t){gated=gated||N_.code||'';show('fgate',true);show('fon',false);show('fgo',false);$('fh').textContent='You are invited';$('fsay').textContent=t||'Pick a name, take a selfie and you are in.';$('gnick').value=nick;$('fback').textContent='Not now'}
+ function gate(t){gated=gated||N_.code||'';show('fgate',true);show('fon',false);show('fgo',false);$('fh').textContent='You are invited';$('fsay').textContent=t||(SELFIE.seen?'Pick a name and you are in.':'Pick a name, take a selfie and you are in.');$('fjoin').textContent=SELFIE.seen?'Join':'Take a selfie and join';$('gnick').value=nick;$('fback').textContent='Not now'}
  N_.open=()=>{gated=null;go('friends');show('fgate',false);show('fon',true);$('nick').value=nick;lobby.s='';lobby();$('fgo').focus({preventScroll:true})};
  function lobby(){if(phase!='friends'||gated&&!room&&!opening)return;const o=others().slice(0,3),h=room?hostId==N_.id:made||!opening,busy=!h&&host()?.g?.live&&!host()?.res,hn=clean(host()?.n)||'The host',L=[{n:nick+' (you)',e:pickI,h,s:SELFIE.on,f:FACE3.has?store.get('faces',''):''},...o.map(p=>({n:clean(p.p.n)||'Friend',e:num(p.p.e,0,4)|0,h:p.id==hostId,s:p.p.sf,f:FACE3.net[p.id]?.c?FACE3.net[p.id].f:''}))];
   const s=JSON.stringify([L,h,busy,opening,made,!!room,N_.code]);if(s==lobby.s)return;lobby.s=s;$('fh').textContent=h?'Who is riding?':'The party';$('fback').textContent=room?'Leave':'Back';
@@ -38,11 +38,11 @@ const NET=(()=>{
  const host=()=>others().find(p=>p.id==hostId)?.p;
  /* the link is ready at once, so the share sheet opens on the tap itself */
  function addFriends(){if(!room&&!opening)pend=enter(LINK.code(6),true);LINK.share(url(),'Race me on an elephant. Tap to join:',said)}
- async function start(){if(SELFIE.on||opening&&!made)return;audio();N_.selfie(1);const r=await SELFIE.ask();N_.selfie(0);FACE3.take(r);if(opening&&made){said('Opening your party');await pend}if(phase!='friends')return;if(room&&!N_.guest)begin();else if(!room)newShow()}
+ async function start(){if(SELFIE.on||opening&&!made)return;audio();if(!SELFIE.seen){N_.selfie(1);const r=await SELFIE.ask();N_.selfie(0);FACE3.take(r)}if(opening&&made){said('Opening your party');await pend}if(phase!='friends')return;if(room&&!N_.guest)begin();else if(!room)newShow()}
  /* everybody reads the controls first; the round starts when the last one is ready */
  N_.ready=()=>{mine.rd=cur;room?.set({rd:cur})};N_.notReady=()=>{const o=others();return N_.roster.filter(id=>id!=N_.id).map(id=>o.find(p=>p.id==id)?.p).filter(p=>p&&p.rd!==cur).map(p=>clean(p.n)||'a friend')};
  N_.selfie=v=>{mine.sf=v;room?.set({sf:v});lobby()};
- async function joinIt(){if(opening||SELFIE.on)return;audio();nick=clean($('gnick').value)||nick;store.set('nick',nick);$('nick').value=nick;const c=gated;show('fgate',false);show('fon',true);$('riders').innerHTML='';$('fsay').textContent='Joining the party';show('inv',false);show('invq',false);const j=enter(c,false);const r=await SELFIE.ask();FACE3.take(r);if(await j){N_.selfie(0);N_.face()}}
+ async function joinIt(){if(opening||SELFIE.on)return;audio();nick=clean($('gnick').value)||nick;store.set('nick',nick);$('nick').value=nick;const c=gated;show('fgate',false);show('fon',true);$('riders').innerHTML='';$('fsay').textContent='Joining the party';show('inv',false);show('invq',false);const j=enter(c,false);if(!SELFIE.seen){const r=await SELFIE.ask();FACE3.take(r)}if(await j){N_.selfie(0);N_.face()}}
  /* ---- rounds ---- */
  const pubG=o=>{mine.g={...mine.g,...o};room.set({g:mine.g})};
  function startAs(s){const ro=[N_.id,...others().slice(0,3).map(p=>p.id)].sort(),[k,t]=s.plan[s.k]||(s.plan=planShow().concat(planShow()))[s.k],id=(cur%9000)+1;s.k++;const g={k:id,live:1,ro,m:k,tw:t,sd:floor(random()*40000)+1,i:s.k,n:s.n,pts:s.pts,day:seed};mine.res=null;room.set({res:null});pubG(g);playG(g)}
@@ -86,9 +86,9 @@ const NET=(()=>{
    if(Array.isArray(p.co)&&p.co[0]!==e.co){if(e.co!=null)clouds.push({x:num(p.co[1],-700,700),y:num(p.co[2],-99,300),z:num(p.co[3],-700,700),t:6,o:e,c:CLR[floor(random()*6)],c2:CLR[floor(random()*6)]});e.co=p.co[0]}if(p.dr!==e.dr){if(e.dr!=null&&abs(e.prog-me.prog)<75&&!me.done){me.dance=2.1;toast('You have to dance!',1.2);for(let i=0;i<9;i++)(i%3?na:dha)(i*.13,1.3)}e.dr=p.dr}}
   flyers(dt);for(const p of o)hear(p);
   if(N_.guest&&h){const b=h.b;if(Array.isArray(b)&&b!==last){last=b;b.slice(0,5).forEach((a,i)=>{const e=E.filter(e=>!e.net&&e!=me)[i];if(e)take(e,a,tNow)})}
-   const l=h.bl;if(mode=='ball'&&Array.isArray(l)&&l!==N_.lb&&l.length==8){N_.lb=l;const v=l.map(x=>num(x,-700,700));if(!BL.goal){const k=hypot(v[0]-BL.x,v[2]-BL.z)>6?1:.35;BL.x=lerp(BL.x,v[0]+v[3]*.06,k);BL.y=lerp(BL.y,v[1],k);BL.z=lerp(BL.z,v[2]+v[5]*.06,k);BL.vx=lerp(BL.vx,v[3],.6);BL.vy=lerp(BL.vy,v[4],.6);BL.vz=lerp(BL.vz,v[5],.6)}for(const t of [0,1])if(v[6+t]>BL.s[t])goal(t)}
+   const l=h.bl;if(mode=='ball'&&Array.isArray(l)&&l!==N_.lb&&l.length==8){N_.lb=l;const v=l.map(x=>num(x,-700,700));if(!BL.goal){const k=hypot(v[0]-BL.x,v[2]-BL.z)>6?1:.35;BL.x=lerp(BL.x,v[0]+v[3]*.06,k);BL.y=lerp(BL.y,v[1],k);BL.z=lerp(BL.z,v[2]+v[5]*.06,k);BL.vx=lerp(BL.vx,v[3],.6);BL.vy=lerp(BL.vy,v[4],.6);BL.vz=lerp(BL.vz,v[5],.6)}for(const t of [0,1])if(v[6+t]>BL.s[t]){BL.last=E.find(e=>e.id==h.bt)||BL.last;goal(t)}}
    if(mode=='roof'&&Array.isArray(h.ti)&&h.ti!==N_.lt){N_.lt=h.ti;for(const i of h.ti.slice(0,61))if(TILE[i]&&!TILE[i].s)shakeTile(TILE[i])}const w=h.ho;if(mode=='bomb'&&Array.isArray(w)&&w!==N_.lh&&Array.isArray(w[2])){N_.lh=w;for(const id of w[2]){const e=E.find(e=>e.id==id);if(e&&!e.out){HB.e=e;hotBang()}}const e=E.find(e=>e.id==w[0])||null;if(e!=HB.e){if(e)hotTo(e);else{HB.e=null;barrelM.visible=false}}HB.t=num(w[1],0,20,5);HB.T=max(HB.T,HB.t)}}
-  if((sendT-=dt)<0){sendT=.062;const u={s:pack(me),fl:mode=='far'&&FL.on?[r2(FL.x),r2(FL.y),r2(FL.z),r2(FL.yw||0)]:null};if(!N_.guest){u.b=E.filter(e=>!e.net&&e!=me).map(pack);u.bl=mode=='ball'?[BL.x,BL.y,BL.z,BL.vx,BL.vy,BL.vz,...BL.s].map(r2):null;u.ti=mode=='roof'?TILE.filter(t=>t.s).map(t=>t.i):null;u.ho=mode=='bomb'?[HB.e?.id||'',r2(HB.t),E.filter(e=>e.out).sort((a,b)=>a.out-b.out).map(e=>e.id)]:null}Object.assign(mine,u);room.set(u)}
+  if((sendT-=dt)<0){sendT=.062;const u={s:pack(me),fl:mode=='far'&&FL.on?[r2(FL.x),r2(FL.y),r2(FL.z),r2(FL.yw||0)]:null};if(!N_.guest){u.b=E.filter(e=>!e.net&&e!=me).map(pack);u.bl=mode=='ball'?[BL.x,BL.y,BL.z,BL.vx,BL.vy,BL.vz,...BL.s].map(r2):null;u.bt=mode=='ball'?BL.last?.id||null:null;u.ti=mode=='roof'?TILE.filter(t=>t.s).map(t=>t.i):null;u.ho=mode=='bomb'?[HB.e?.id||'',r2(HB.t),E.filter(e=>e.out).sort((a,b)=>a.out-b.out).map(e=>e.id)]:null}Object.assign(mine,u);room.set(u)}
   judge(dt)};
  N_.leave=leave;N_.next=next;N_.start=start;
  N_.boot=()=>{
@@ -97,4 +97,5 @@ const NET=(()=>{
   /* phones sometimes reload the page while you are in the chat app: open the same party again */
   const b=LINK.ses.get('host');if(!N_.hash()&&!location.hash&&b&&typeof b.code=='string'&&/^[a-z0-9]{6}$/.test(b.code)&&Date.now()-b.t<18e5){N_.open();pend=enter(b.code,true)}};
  N_.hash=()=>{const m=/^#party-([a-z0-9]{4,8})$/.exec(location.hash);if(m){leave();gated=m[1];go('friends');gate();return true}return false};
+ Object.defineProperty(N_,'nick',{get:()=>nick,set:v=>{nick=clean(v)||nick;store.set('nick',nick);$('nick').value=nick;mine.n=nick;room?.set({n:nick})}});N_.clean=clean;
  return N_})();
