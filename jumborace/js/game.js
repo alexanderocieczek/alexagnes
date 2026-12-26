@@ -6,7 +6,7 @@ const STABLE=[
  {n:'Golu',t:'Small, round, unbothered.',skin:'#ffd9c4',cloth:'#e0760e',trim:'#0f8f8a',turban:'#e0205c',top:24.9,temper:.85,turn:1.25,s:[66,84,99],sz:.74,c:400},
  {n:'Bijli',t:'Very fast. Very cross.',skin:'#8d8a96',cloth:'#0b2f6e',trim:'#ffc531',turban:'#ffc531',top:26.6,temper:1.6,turn:1,s:[100,22,72],c:900}];
 const RIVALS=[['Laddu','#e8dcd2','#e0760e','#8a1040','#e8e0d0'],['Badal','#cfd2d8','#1b4aa5','#e6dcc6','#ffd02a'],['Chanda','#fff0e2','#e9d6b0','#b3123a','#18a89a'],['Jalebi','#d9cbc0','#c21f2c','#e89a10','#8a35b8'],['Gulab','#dcd6d2','#d64a8c','#2f6e3a','#f7f0e0']];
-const SKILL=[.985,1.06,1.11],LEVEL=['Easy','Normal','Hard'];
+const SKILL=[.985,1.06,1.11],/* in the race the others wait for you and catch up with you: fully on Easy, less on the higher levels, where they are a little faster instead */RACE=[.985,1.08,1.16],BAND=[1,.6,.3],LEVEL=['Easy','Normal','Hard'];
 let pickI=clamp(store.get('pick',1),0,4),diffI=store.get('diff',0),laps=store.get('laps',1),seed=floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),ghost=null,isTouch=isPhone;
 const BD=1.55,NS=24,CLR=['#ff1f7a','#ffc414','#12b886','#3a62f0','#ff6a14','#b026d0'];
 let phase='load',E=[],me,raceT=0,countT=0,lastN=4,tNow=0,camYaw=0,camY=null,shake=0,fov=60,orbit=0,wrongT=0,order=[],lastC=0,slow=1,cine=0,resumeP='race',stormOn=0,stormV=0,learned=store.get('learn',0),stats,layout=null,clouds=[],ghostE=null,flash=0,menuFrom='attract',clothCol,petalT=0;
@@ -43,7 +43,7 @@ function lineup(){
  const fr=NET.on?NET.riders():[],pr=PADS.on?PADS.riders():[],PS=[STABLE[1].skin,'#e8dcd2','#fff0e2','#cfd2d8'],U=pr.length?[...L.slice(0,6-pr.length),...pr.map(p=>({...STABLE[1],skin:PS[p.i],cloth:PCOL[p.i][0],trim:PCOL[p.i][1],turban:PCOL[p.i][0],n:p.n,k:0,pad:p.pad,pid:p.id,pi:p.i,photo:p.photo,fm:p.fm,w:{}})).reverse()]:[...L.slice(0,5-fr.length),...fr.map(f=>({...WARD.paint(STABLE[f.e],f.w),n:f.n,k:0,net:f.id,w:f.w,label:1})),{...WARD.paint(a,w),you:1,w}];
  E=U.map((o,j)=>{const key=o.pad?'pad'+o.pi:o.you||o.net?(o.net||'me')+o.n+o.cloth+o.trim+o.skin+(o.shine||''):o.n;let m=POOL[key];if(!m){if(o.you||o.net)for(const k in POOL)if(k.startsWith(o.net||'me')&&k!=key){POOL[k].g.traverse(x=>{const c=x.material;if(c&&c.map&&c.bumpMap&&c.alphaTest){c.map.dispose();c.bumpMap.dispose();c.dispose()}});delete POOL[k]}m=POOL[key]=elephant(o,!!o.you||!!o.pad);if(o.shine){m.mat.metalness=.85;m.mat.roughness=.42}}if(o.w&&m.look!=JSON.stringify(o.w))WARD.dress(m,o.w);scene.add(m.g);m.R.g.visible=true;m.B.head.scale.setScalar(tw.head);const i=at(-6-j*5),l=j%2?-3.7:3.7,p=P3(i,l),th=yaw(i);
   return {o,m,id:o.pad?o.pid:o.you?'me':o.net||o.n,net:o.net||0,pad:o.pad||0,pi:o.pi||0,pid:o.pad?o.pid:o.you?NET.id||'me':o.net||'',w:o.w,name:o.n,x:p[0],z:p[2],y:p[1],vy:0,air:0,th,ph:th,v:0,st:0,boost:0,temper:o.you||o.pad?0:rnd_()*30,tan:0,lap:-1,i,l,prog:(i-N)*DS,c:0,j:i-N,rt:null,rl:{},stk:0,back:0,swim:0,surf:'road',gait:rnd_()*6,whT:9,wcd:0,combo:0,done:0,lane:l,laneT:0,nw:2+rnd_()*2,sk:o.you||o.net||o.pad?1:[1.0,.985,.965,.95,.935][o.k],item:null,itT:0,slip:0,blind:0,fire:0,dance:0,spray:0,trick:0,up:0,wetV:0,hoV:0,puffT:0,puT:0,bill:0,com:0,comT:0,rod:0,rn:0,rods:0,slT:0,gr:0,tum:0,jo:0,out:0,idle:0,team:0}});
- me=E[5];FACE3.dress();camYaw=me.th;camY=null;order=[...E];raceT=0;wrongT=0;slow=1;cine=0;clouds=[];stats={tan:0,smash:0,perf:0,trick:0,path:[],cuts:{}};
+ me=E[5];FACE3.dress();camYaw=me.th;camY=null;order=[...E];FF.t=-1;FF.k=0;document.body.classList.remove('rush');raceT=0;wrongT=0;slow=1;cine=0;clouds=[];stats={tan:0,smash:0,perf:0,trick:0,path:[],cuts:{}};
  for(const e of E){e.m.mat.userData.ho.value=0;e.m.mat.userData.hot.value=0;e.m.stick.visible=true;e.m.stick2.visible=false}
  monk.on=0;monk.done=0;monk.m&&(monk.m.visible=false);if(ghostE)ghostE.g.visible=false;G.storm.value=0;stormV=0;
 }
@@ -138,7 +138,7 @@ const SURF={road:1,roof:1,stone:1,stairs:.64,land:.68};
 function step(e,inp,dt){
  const GM_=GM[mode],road_=!GM_.arena&&mode!='far',sc=clamp(tw.sc,.5,1.25);inp=moveStep(e,inp,dt);
  near(e.x,e.z);const qi=q.i,ql=q.l,qt=q.t,on=e.surf!='land';let top=e.o.top*e.sk*(SURF[e.surf]||1)*tw.spd*(GM_.topK||1)*(e.easy??1)*(1+.075*pk(e,'feet'))*(e.noR>0?.45:1)*(E.some(o=>o!=e&&!o.out&&pk(o,'mouse')&&near2(o,e)<90)?.8:1),steer=inp.steer,mud=0;
- if(e!=me)top*=(1+ADAPT.v)*(GM_.arena?[.84,.94,1.02][diffI]:SKILL[diffI]*(mode=='race'?1+(d=>d<0?max(-.2,d/420):min(.17,d/260))(me.done?0:me.prog-e.prog):.96));if(tw.fire&&e.tan<=0&&phase=='race'&&random()<dt*.4){e.fire=2.1;e.boost=max(e.boost,2.1);e.kick=1.4;if(e==me)trumpet(.2,1.35,.7)}
+ if(e!=me)top*=(1+ADAPT.v)*(GM_.arena?[.84,.94,1.02][diffI]:(mode=='race'?RACE[diffI]*(1+BAND[diffI]*(d=>d<0?max(-.2,d/420):min(.17,d/260))(me.done?0:me.prog-e.prog)):SKILL[diffI]*.96));if(tw.fire&&e.tan<=0&&phase=='race'&&random()<dt*.4){e.fire=2.1;e.boost=max(e.boost,2.1);e.kick=1.4;if(e==me)trumpet(.2,1.35,.7)}
  if(e==me||e.pad){if(mode=='race'&&order[0]&&order[0]!=e)top*=1+clamp((order[0].prog-e.prog-12)/700,0,.12);if(e.temper>70&&e.tan<=0&&!(e.rod>0))top*=1.07}if(mode=='bomb'&&HB.e==e)top*=1.17;
  if(!e.air&&road_)for(const m of layout.mud)if(abs(at(m.i-qi+20)-20)<4){const dx=(qi-m.i)*DS+qt,dl=ql-m.l;if(dx*dx+dl*dl<m.r*m.r)mud=1}
  if(e.boost>0){top*=1+.4*(e.kick||1)*min(1,e.boost/.35);e.boost=max(0,e.boost-dt)}else if(e.combo&&e.wcd<=0)e.combo=0;
@@ -313,7 +313,14 @@ function events(dt){
  const home=mode=='race'&&me.lap>=laps-1&&me.i>.93*N||phase=='end'&&petalT>0&&!GM[mode].arena;if(home&&(events.c=(events.c||0)-dt)<0){events.c=.22;const i=at(me.i+14+floor(random()*24)),s=random()<.5?-1:1,p=P3(i,s*(HW+2),1.4),c=CLR[floor(random()*6)];for(let k=0;k<9;k++)FX.emit(SMOKE,p[0],p[1]+k*.3,p[2],DZ[i]*s*(3+random()*3)+rd(1.5),6+k*1.3,-DX[i]*s*(3+random()*3)+rd(1.5),.9,3.6,2.1,c,.7,2.5,.9);if(AC)hiss(.2,.14,400,'lowpass')}
  petalT-=dt;if((home||CT[me.i]>.6&&phase=='race')&&random()<(home?.9:.25)){const a=camYaw+rd(.7),d=8+random()*26;FX.emit(PETAL,me.x+sin(a)*d,me.y+9+random()*6,me.z+cos(a)*d,rd(1),-1.2,rd(1),.13,0,5,random()<.6?'#ff8a10':'#ffc51f',1,.5,.6)}
 }
+/* You are out and playing alone: the others finish at triple speed while you watch, five seconds at most, and a tap ends it */
+const FF={t:-1,k:0,in:0,p:V(),q:V()},rushing=()=>FF.t>=0&&phase=='race'&&!freeze;
+function rush(){if(FF.t<0){FF.t=FF.k=0;FF.p.copy(cam.position);FF.q.set(me.x,me.y+3,me.z);if(mode=='bomb')HB.t=min(HB.t,3.4);$('ff').textContent=isTouch?'Fast forward. Tap to skip':'Fast forward. Press Space to skip';document.body.classList.add('rush')}return FF.k||FF.t>=5}
+function rushCam(dtR){const ro=mode=='roof',c=ro?RF:PO,yb=ro?WY+RF.h:PO.y,L=E.filter(e=>!e.out&&(!ro||e.y>WY+4));if(HB.e&&!ro)L.push(HB.e);if(!L.length)L.push(c);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const e of L){x0=min(x0,e.x);x1=max(x1,e.x);z0=min(z0,e.z);z1=max(z1,e.z)}
+ const port=W<H,as=W/H,x=lerp((x0+x1)/2,c.x,.2),z=lerp((z0+z1)/2,c.z,.2),d=clamp(max((x1-x0+13)/(as*(port?1.25:.88)),(z1-z0+13)*(port?.7:.95))+3,ro?25:23,port?62:ro?40:58),k=1-exp(-3.2*dtR);FF.p.lerp(_pv.set(x,yb+d*.8,z-d*.72),k);FF.q.lerp(_pv.set(x,yb+1.2,z),k);cam.position.copy(FF.p);cam.lookAt(FF.q);fov=damp(fov,port?60:46,3,dtR);if(abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}shake=max(0,shake-dtR*2.2);DOF.am=0;DOF.ex=damp(DOF.ex,tw.night?1.55:tw.rain?1.3:1,2,dtR);sceneFrame(dtR,{x,y:yb,z});hud(dtR)}
+addEventListener('pointerdown',e=>{if(rushing()&&FF.t>.4&&!e.target.closest?.('button'))FF.k=1});
 function frame(raw){
+ if(rushing()&&!FF.in){FF.in=1;FF.t+=min(raw,.05);frame(raw);if(rushing())frame(raw);FF.in=0}
  const dtR=min(raw,.05);if(phase=='replay')return replayFrame(dtR);const wantS=NET.on||PADS.on?1:freeze&&phase=='race'?.38:me&&me.tan>1.1&&me.tan<2.25&&phase=='race'||BL.on&&BL.goal>1.7&&phase=='race'?.42:1;slow=damp(slow,wantS,7,dtR);const dt=phase=='pause'?0:dtR*slow;tNow+=dt;G.time.value=tNow;
  if(phase!='pause'){
   if(phase=='count'){countT-=dt;const n=Math.ceil((countT-.35)/.7);if(n<lastN&&n<4){lastN=n;if(n>0){toast(n,.65);tone(440,440,.16,.3,'square',0,900);dha(0,1)}else{toast('Chalo! Go!',1);tone(880,880,.4,.3,'square',0,1200);cheer(2.4,.16);phase='race'}}}
@@ -331,6 +338,7 @@ function frame(raw){
   starT+=dtR;if(starT<.55){const rv=starK=='rev',z=rv?1.05:1,s=(starT<.08?starT/.08*3.1:3.1-(starT-.08)*1.6)*(W<640?.85:1)*z,k=rv?0:2.5;star.position.set(me.x-sin(me.th)*(rv?-.5:1.6)-cos(me.th)*k,me.y+(rv?5.6:4.4)+starT*2,me.z-cos(me.th)*(rv?-.5:1.6)+sin(me.th)*k);const sd=clamp(star.position.distanceTo(cam.position)/11,.25,1);star.scale.set(s*sd,s*sd,1);star.material.opacity=1-smooth(.32,.55,starT)}else star.visible=false;
  }
  if(INTRO.on()){INTRO.shot(dtR);cam.clearViewOffset();if(abs(cam.fov-fov)>.02){cam.fov=fov;cam.updateProjectionMatrix()}cam.aspect=CLIP.tall?.5625:W/H;cam.updateProjectionMatrix();DOF.ex=damp(DOF.ex,tw.night?1.55:tw.rain?1.3:1,3,dtR);sceneFrame(dt,INTRO.e||me);introWas=1;return}if(introWas){introWas=0;size();$('pmsg').classList.remove('on');$('toast').classList.remove('on')}
+ if(FF.t>=0&&(phase=='race'||phase=='pause'))return rushCam(dtR);
  if(PADS.on&&['race','count','pause'].includes(phase)&&mode!='far'){if(PADS.split){G.storm.value=0;return}return PADS.cam(dtR)}
  camView(dtR,dt)
 }
@@ -396,7 +404,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||SELFIE.on)retu
  if(phase=='wheel'||phase=='replay'){if(e.repeat||CLIP.busy)return;if(e.key==' '||e.key=='Enter'||e.key=='Escape'&&!BRIEF.on){e.preventDefault();skipNow(e)}return}
  if(phase=='end'&&CARD&&!CARD.got&&'123'.includes(e.key)&&tNow-endAt>.3){pickCard(CARD.l[+e.key-1]);return}
  if(phase=='end'&&e.key==' '&&e.target==document.body){e.preventDefault();return}
- if(e.code=='KeyP'||e.code=='Escape'){if(!e.repeat)pause();return}if(e.code=='KeyM'&&phase!='end'){$('mute').click();return}if(phase!='race'&&phase!='count')return;
+ if(e.code=='KeyP'||e.code=='Escape'){if(!e.repeat)pause();return}if(e.code=='KeyM'&&phase!='end'){$('mute').click();return}if(phase!='race'&&phase!='count')return;if(rushing()){if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat&&FF.t>.4)FF.k=1}return}
  if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}if(PADS.on&&(e.code=='KeyJ'||e.code=='KeyF')&&!e.repeat)keys.sp2=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat&&phase=='race'){if(PADS.on){const b=PADS.list.find(p=>p.id=='kb');if(b)b.wq=1}else whack(me)}}if(e.code=='KeyR'&&!e.repeat&&phase=='race')respawn(me);if((e.code=='KeyE'||e.key=='Shift'||e.code=='KeyX')&&!e.repeat&&phase=='race')tap.t=1;if((e.code=='ArrowUp'||e.code=='KeyW'||e.code=='KeyJ')&&!e.repeat&&phase=='race')tap.j=1});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0;if(e.code=='Space'&&(phase=='race'||phase=='count'))e.preventDefault()});
 for(const [b,k] of [['tl','l'],['tr','r'],['ts','d']]){const B=$(b);B.addEventListener('pointerdown',e=>{e.preventDefault();B.setPointerCapture(e.pointerId);touch[k]=1});for(const n of ['pointerup','pointercancel','lostpointercapture'])B.addEventListener(n,()=>touch[k]=0)}

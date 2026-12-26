@@ -189,6 +189,7 @@ label input{position:absolute;opacity:0;pointer-events:none}
 #dash{display:flex;gap:10px;align-items:stretch;width:min(560px,100%)}
 #bars{flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-weight:700}
 #hint,#how{margin:0;font-size:15px;text-align:center;line-height:1.3;font-weight:700}#hint{padding:6px 16px}body:not(.touch) #how:not([hidden])+#hint{display:none}
+#ff{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);margin:0;padding:8px 18px;font-size:16px;font-weight:700;white-space:nowrap}.rush #ff{display:block}.rush #touch,.rush #low,.rush #ptr{visibility:hidden}
 #how kbd{background:var(--ivory);color:var(--ink)}#how{position:static;padding:8px 18px;line-height:1.9}
 .bar{height:18px;border-radius:9px;background:#fff1d62e;overflow:hidden;position:relative}
 .bar i{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:0 50%;background:var(--gold);border-radius:9px}
@@ -229,7 +230,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{touch-action:
   <div id="tools"><button id="road" hidden>Road</button><button id="mute">Sound on</button><button id="pause">Pause</button></div>
   <svg id="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 18-8-4-8 4z"/></svg>
   <div id="toast" class="big" role="status"></div>
-  <div id="low"><p id="how" class="chip"></p><p id="hint" class="chip"></p>
+  <p id="ff" class="chip"></p><div id="low"><p id="how" class="chip"></p><p id="hint" class="chip"></p>
     <div id="dash"><div id="slotw"><button id="slot" class="chip" aria-label="No item yet"></button><kbd id="sk">E</kbd></div><div id="bars" class="chip"><span>Boost</span><div class="bar" id="boost"><u></u><i></i></div><span>Temper</span><div class="bar" id="temper"><i></i></div></div></div>
     <div id="touch"><div><button id="ts">Skid</button><button id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg></button><button id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="61" class="t"/><circle cx="70" cy="70" r="61" class="g" pathLength="100"/><circle cx="70" cy="70" r="61" id="twr" pathLength="100"/></svg><span id="twl">Whack</span></button></div></div>
   </div>
@@ -262,7 +263,7 @@ const POCKET=!BIG&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width
 {const q=i=>document.getElementById(i);q('rideT').textContent=POCKET?'Play on this phone':'Play on this computer';q('rideS').textContent='Loading the elephants';if(POCKET){q('phoT').textContent='Play on a big screen';q('phoS').textContent='A TV or computer shows the race. This phone is the controller';q('phones').onclick=toPad}else q('phones').disabled=true}
 /* a phone that scans the code only needs the controller */
 /* loading: one file after the other, each asked for again when it fails, so nothing ever runs without the file before it */
-const V_='?v=12260940',WAIT=[400,1200,3000,6000],q_=i=>document.getElementById(i);let gone=0;
+const V_='?v=12262215',WAIT=[400,1200,3000,6000],q_=i=>document.getElementById(i);let gone=0;
 /* what each kind of page needs. A list in a list is one bundle: its own name first, then the files inside it (js/ is for working on the game) */
 const SRC={
  game:["js/three.min.js","a/models.js",["b/game.js","js/steady.js","js/core.js","js/rider.js","js/actors.js","js/world.js","js/solid.js","js/cloth.js","js/town.js","js/audio.js","js/fx.js","js/store.js","js/qr.js","js/link.js","js/face.js","js/selfie.js","js/net.js","js/cast.js","js/pads.js","js/face3.js","js/modes.js","js/moves.js","js/beasts.js","js/mug.js","js/brief.js","js/ward.js","js/replay.js","js/show.js","js/game.js"]],

@@ -41,7 +41,7 @@ function score(){
  const done=taskCheck({bits:stats.bits||0,bill:me.bill,dist:me.dist||0,goals:stats.goals||0,pass:stats.pass||0,tan:stats.tan,trick:stats.trick,perf:stats.perf,win:p==0?1:0,com:stats.com||0,mela:over?1:0});
  const recK=mode=='race'?`best${laps}${diffI}`:'top.'+mode,val=mode=='race'?me.done:mode=='bill'?me.bill:mode=='far'?me.dist:0,old=store.get(recK,0),rec=val&&(mode=='race'?!old||val<old:val>old);if(rec)store.set(recK,val);
  endQ={p,over,tot,pay:round(pay),done,rec,old,val}}
-function toEnd(){RP.end();if(RP.clip&&!CLIP.busy&&!endQ.shown){$('rl').textContent=clipText(RP.clip);endQ.shown=1;RP.begin(()=>{if(phase=='replay')showEnd()});go('replay')}else showEnd()}
+function toEnd(){document.body.classList.remove('rush');RP.end();if(RP.clip&&!CLIP.busy&&!endQ.shown){$('rl').textContent=clipText(RP.clip);endQ.shown=1;RP.begin(()=>{if(phase=='replay')showEnd()});go('replay')}else showEnd()}
 function dareNow(){
  const q_=endQ,t=TWK.indexOf(RND.tw).toString(36),mk=(k,v,s)=>({url:SHARE+`#dare-${k}${t}-${n36(RND.seed)}-${n36(v)}-${pickI}`+byMe(),s});let d;
  if(mode=='race'&&!SHOW)return dare();

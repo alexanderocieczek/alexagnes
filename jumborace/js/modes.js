@@ -160,7 +160,9 @@ function ballBrain(e,d){
  return r;
 }
 /* ---------- pass the firework ---------- */
-function hotTo(e){if(e?.pad&&e!=me)return as(e,()=>hotTo(e));HB.e=e;HB.cd=.75;if(!e)return;barrelM.visible=true;if(e==me){toast('You have it. Bump someone!',1.1);trumpet(.24,1.4,.5);shake=max(shake,.35)}}
+/* whoever gets it has at least FUSE seconds to pass it on. When one firework has gone round for 15 seconds the computer riders lose that right, so it does end */
+const FUSE=2.5;
+function hotTo(e){if(e?.pad&&e!=me)return as(e,()=>hotTo(e));HB.e=e;HB.cd=.75;if(!e)return;if(e==me||e.pad||e.net||raceT-HB.st<15)HB.t=max(HB.t,FUSE);HB.T=max(HB.T,HB.t);barrelM.visible=true;if(e==me){toast('You have it. Bump someone!',1.1);trumpet(.24,1.4,.5);shake=max(shake,.35)}}
 function stepHot(dt){
  const h=HB.e,al=E.filter(e=>!e.out);HB.cd-=dt;if(!h)return;HB.t-=dt;const p=h.m.g;barrelM.position.set(h.x-sin(h.th)*1.15*tw.sc,h.y+4.15*tw.sc+abs(sin(h.gait))*.12,h.z-cos(h.th)*1.15*tw.sc);barrelM.rotation.set(0,h.th,h.st*-.15);const u=HB.t/HB.T,k=1+(u<.35?.12*abs(sin(tNow*18)):0);barrelM.scale.setScalar(tw.sc*k);
  for(let i=0;i<3;i++)FX.emit(GLOW,barrelM.position.x+rd(.1),barrelM.position.y+2*tw.sc,barrelM.position.z+rd(.1),rd(4),3+random()*4,rd(4),.32,-.6,.5,i?'#ffd060':'#ff7a30',1,8);
@@ -169,7 +171,7 @@ function stepHot(dt){
  if(HB.t<=0&&!NET.guest)hotBang();
 }
 function hotBang(){const h=HB.e;if(!h)return;if(h.save>0&&!away(h)){h.save--;HB.t=HB.T=5;h.temper=min(h.temper,40);if(h==me)toast('Second chance! Pass it on',1.2);hiss(.3,.4,900);return}h.out=1+E.filter(e=>e.out).length;const dx=h.x-PO.x,dz=h.z-PO.z,d=hypot(dx,dz)||1;HB.e=null;barrelM.visible=false;const {x,y,z}=h;h.idle=0;boom(x,y+3,z,null,11);shove(h,dx/d*20,dz/d*20,24*sqrt(tw.g));h.tum=1;RP.mark(5,h==me?'I had the firework':h.name+' had the firework',h);toast(h==me?'You are out!':h.name+' is out',1.3);cheer(1.4,.14);RND.hotE=null;hotNext()}
-function hotNext(){const al=E.filter(e=>!e.out);if(al.length<2)return;HB.T=HB.t=5.2+al.length*.95;setTimeoutG(1.5,()=>{const a=E.filter(e=>!e.out);if(phase!='race'||mode!='bomb'||a.length<2)return;if(NET.guest)return;hotTo(a[floor(random()*a.length)])})}
+function hotNext(){const al=E.filter(e=>!e.out);if(al.length<2)return;HB.T=HB.t=FF.t>=0?3.4:5.2+al.length*.95;setTimeoutG(FF.t>=0?.7:1.5,()=>{const a=E.filter(e=>!e.out);if(phase!='race'||mode!='bomb'||a.length<2)return;if(NET.guest)return;HB.st=raceT;hotTo(a[floor(random()*a.length)])})}
 const TMR=[];const setTimeoutG=(t,f)=>TMR.push([t,f]);function timers(dt){for(let i=TMR.length-1;i>=0;i--)if((TMR[i][0]-=dt)<0){const f=TMR[i][1];TMR.splice(i,1);f()}}
 function hotBrain(e,d){
  const h=HB.e;e.nw-=d;if(e.out)return {steer:0,brake:0};let r;
@@ -252,8 +254,8 @@ const GM={
   sort:(a,b)=>BL.s[b.team]-BL.s[a.team]||(b.goals||0)-(a.goals||0)||(b.touch||0)-(a.touch||0),res:e=>`${BL.s[e.team]} : ${BL.s[1-e.team]}${e.goals?`, scored ${e.goals}`:''}`,hud:()=>{const a=BL.s[me.team],b=BL.s[1-me.team];return {big:`${a} : ${b}`,lab:a>b?'You are ahead':a<b?'You are behind':'Level',time:clock(limT),gap:null}}},
  bomb:{n:'Pass the firework',s:'Do not be holding it when it goes off',how:'If you have the firework, bump someone. If not, run.',tough:'Got the firework? Bump someone. If not, run',tw:['plain','tiny','ghee','bounce','moon','giant','heads','bombs','rain','night','chilli'],arena:1,topK:.8,turnK:1.45,
   place(e,j){const a=j/6*2*PI+.5,x=PO.x+cos(a)*19,z=PO.z+sin(a)*15;return [x,z,atan2(PO.x-x,PO.z-z),PO.y+.1,near(x,z).i,0]},
-  init(){E.forEach(e=>{e.out=0;e.save=(e==me||e.pad||e.net?1:0)+pk(e,'wind')});HB.e=null;HB.T=HB.t=11;barrelM.visible=false;if(!NET.guest)setTimeoutG(.05,()=>{HB.T=HB.t=11;hotTo(E[floor(random()*6)])})},clean(){HB.e=null;barrelM.visible=false},
-  brain:hotBrain,tick(d){stepHot(d);for(const e of E)arenaEdge(e,d);const l=E.filter(e=>!e.out);if(!freeze&&(l.length<2||me.out&&!NET.on&&!PADS.on&&me.air==0&&me.outT>1.6)){if(l.length>1)l.sort(()=>random()-.5).slice(1).forEach((e,i)=>e.out=E.filter(o=>o.out).length+1);closeRound()}if(me.out)me.outT=(me.outT||0)+d},
+  init(){E.forEach(e=>{e.out=0;e.save=(e==me||e.pad||e.net?1:0)+pk(e,'wind')});HB.e=null;HB.T=HB.t=11;barrelM.visible=false;if(!NET.guest)setTimeoutG(.05,()=>{HB.T=HB.t=11;HB.st=raceT;hotTo(E[floor(random()*6)])})},clean(){HB.e=null;barrelM.visible=false},
+  brain:hotBrain,tick(d){stepHot(d);for(const e of E)arenaEdge(e,d);const l=E.filter(e=>!e.out);if(!freeze&&(l.length<2||me.out&&!NET.on&&!PADS.on&&(me.air==0&&me.outT>1.6||FF.t>=0)&&rush())){if(l.length>1)l.sort(()=>random()-.5).slice(1).forEach((e,i)=>e.out=E.filter(o=>o.out).length+1);closeRound()}if(me.out)me.outT=(me.outT||0)+d},
   sort:(a,b)=>(b.out||99)-(a.out||99),res:e=>e.out?`Out ${ord(e.out)}`:'Last one standing',hud:()=>{const l=E.filter(e=>!e.out).length;return {big:HB.e?HB.t.toFixed(1):'Ready',lab:HB.e==me?'You have it!':HB.e?HB.e.name+' has it':'Who is next?',time:l+' left',gap:null}}}};
 /* ---------- king of the roof: stone pillars in the lake, and they do not all stay up ---------- */
 const TILE=[];let tileM;
@@ -269,7 +271,7 @@ const alive=(x,z)=>{const t=TILE.at(x,z);return t&&t.s==0?t:null};
 function shakeTile(t){if(t.s)return;t.s=1;t.t=1.35;if(me&&(RF.x+t.x-me.x)**2+(RF.z+t.z-me.z)**2<900){hiss(.7,.16,240,'lowpass');tone(70,52,.6,.16)}}
 function stepTiles(dt){
  const T_=GM.roof;for(const t of TILE){if(t.s==1){t.t-=dt;if(random()<.3)FX.emit(SMOKE,RF.x+t.x+rd(2),WY+RF.h-.3,RF.z+t.z+rd(2),rd(1),-2,rd(1),.7,1.6,.8,'#d8b48c',.5);if(t.t<0){t.s=2;t.v=0;t.wx=rd(.35);t.wz=rd(.35)}tileDraw(t)}else if(t.s==2){t.v+=17*dt;t.y-=t.v*dt;t.rx=(t.rx||0)+t.wx*dt;t.rz=(t.rz||0)+t.wz*dt;if(!t.sp&&t.y<-RF.h+1){t.sp=1;splash(RF.x+t.x,RF.z+t.z,2.2);if(me)hiss(.8,.3,500,'lowpass')}if(t.y<-34)t.s=3;tileDraw(t)}}
- if(NET.guest)return;T_.nt-=dt;const up=TILE.filter(t=>t.s==0);if(T_.nt<0&&up.length>(raceT>66?0:raceT>48?3:7)){const n=up.length>40?2:1;T_.nt=up.length>40?1.7:up.length>19?1.4:raceT>48?2.6:1.9;const m=max(...up.map(t=>t.k+T_.rnd[t.i])),l=up.sort((a,b)=>b.k+T_.rnd[b.i]-a.k-T_.rnd[a.i]);for(let i=0;i<n;i++)shakeTile(l[i])}}
+ if(NET.guest)return;T_.nt-=dt;const up=TILE.filter(t=>t.s==0);if(T_.nt<0&&up.length>(raceT>66?0:FF.t>=0?1:raceT>48?3:7)){const n=up.length>(FF.t>=0?7:40)?2:1;T_.nt=FF.t>=0?up.length>7?.32:.7:up.length>40?1.7:up.length>19?1.4:raceT>48?2.6:1.9;const m=max(...up.map(t=>t.k+T_.rnd[t.i])),l=up.sort((a,b)=>b.k+T_.rnd[b.i]-a.k-T_.rnd[a.i]);for(let i=0;i<n;i++)shakeTile(l[i])}}
 function roofBrain(e,d){
  e.nw-=d;if(e.out)return {steer:0,brake:0};const rx=e.x-RF.x,rz=e.z-RF.z,r=hypot(rx,rz),la=3.4*tw.sc+max(0,e.v)*.55,ok=a=>alive(e.x+sin(a)*la,e.z+cos(a)*la)&&alive(e.x+sin(a)*la*.5,e.z+cos(a)*la*.5);
  if(!ok(e.th)||!alive(e.x,e.z)){const a=slew(e,RF.x+sin(e.o.top*9)*2,RF.z+cos(e.o.top*9)*2);const o={steer:clamp(-a*3,-1,1),brake:abs(a)>.7&&e.v>4?1:0,a};if(!alive(e.x,e.z)&&!e.air&&random()<d*2)o.jump=1;return o}
@@ -284,7 +286,7 @@ GM.roof={n:'King of the roof',s:'Push everyone into the lake',how:'Ram them, flo
  clean(){RF.on=0;tileM.visible=false},brain:roofBrain,
  podium(){for(const t of TILE){t.s=t.y=t.rx=t.rz=0;tileDraw(t)}E.forEach((e,j)=>{const s=this.place(e,j);Object.assign(e,{x:s[0],z:s[1],y:s[3],th:s[2],ph:s[2],v:0,vy:0,air:0,swim:0,wet:0,out:0,tum:0,flop:0})})},
  tick(d){for(const e of E){const s=e.sp;if(!s)continue;if(e.out){e.sp=null;continue}s.t+=d/1.35;const k=min(1,s.t),h=k*k*(3-2*k),x1=RF.x+s.b.x,z1=RF.z+s.b.z,j=smooth(.22,1,k);e.x=lerp(s.x0,x1,j);e.z=lerp(s.z0,z1,j);e.y=lerp(s.y0,WY+RF.h+.4,h)+sin(k*PI)*9;e.vy=0;e.v=2;e.air=1;const a=atan2(x1-s.x0,z1-s.z0);e.th+=wrap(a-e.th)*min(1,6*d);e.ph=e.th;if(random()<.5)FX.emit(DROP,e.x+rd(1.5),e.y+random()*2,e.z+rd(1.5),rd(2),-2,rd(2),.18,0,.8,'#dff4f6',.9,14);if(k>=1){e.sp=null;e.vy=-3;e.v=4;e.i=near(e.x,e.z).i}}
-  stepTiles(d);for(const e of E)if(!e.sp&&e.y<WY+RF.h-1.5){const x=e.x-RF.x,z=e.z-RF.z,r=hypot(x,z)||1,t=TILE.at(e.x,e.z);if(t&&t.s<2){e.x+=x/r*16*d;e.z+=z/r*16*d}}for(const e of E)if(!freeze&&!e.out&&!e.sp&&!away(e)&&e.y<WY+1.2)roofOut(e);const l=E.filter(e=>!e.out);if(!freeze&&(l.length<2||me.out&&!NET.on&&!PADS.on&&me.outT>1.5)){if(l.length>1)l.sort((a,b)=>hypot(b.x-RF.x,b.z-RF.z)-hypot(a.x-RF.x,a.z-RF.z)).slice(0,-1).forEach(e=>e.out=E.filter(o=>o.out).length+1);closeRound()}if(me.out)me.outT=(me.outT||0)+d},
+  stepTiles(d);for(const e of E)if(!e.sp&&e.y<WY+RF.h-1.5){const x=e.x-RF.x,z=e.z-RF.z,r=hypot(x,z)||1,t=TILE.at(e.x,e.z);if(t&&t.s<2){e.x+=x/r*16*d;e.z+=z/r*16*d}}for(const e of E)if(!freeze&&!e.out&&!e.sp&&!away(e)&&e.y<WY+1.2)roofOut(e);const l=E.filter(e=>!e.out);if(!freeze&&(l.length<2||me.out&&!NET.on&&!PADS.on&&me.outT>1.5&&rush())){if(l.length>1)l.sort((a,b)=>hypot(b.x-RF.x,b.z-RF.z)-hypot(a.x-RF.x,a.z-RF.z)).slice(0,-1).forEach(e=>e.out=E.filter(o=>o.out).length+1);closeRound()}if(me.out)me.outT=(me.outT||0)+d},
  sort:(a,b)=>(b.out||99)-(a.out||99),res:e=>e.out?`In the lake ${ord(e.out)}`:'Last one dry',hud:()=>{const l=E.filter(e=>!e.out).length;return {big:l+' left',lab:me.out?'You are swimming':alive(me.x,me.z)?'Stay in the middle':'Look out!',time:TILE.filter(t=>t.s==0).length+' stones',gap:null}}};
 /* ramming: the faster you come, the further they go */
 function ram(A,B,nx,nz){for(const [a,b,s] of [[A,B,1],[B,A,-1]]){if(a.air&&a.flop||b.rm>tNow||a.v<6||b.out||b.im>tNow)continue;const f=(sin(a.ph)*nx+cos(a.ph)*nz)*s*a.v,g=(sin(b.ph)*nx+cos(b.ph)*nz)*s*b.v,rel=f-max(0,g);if(f<6.5||rel<5)continue;b.rm=tNow+.55;const k=(3+rel*.44)*(a.boost>0?1.25:1);knockBy(b,a,nx*s*k,nz*s*k,1.8+rel*.08);if(!away(a)){a.v*=.35;a.boost=min(a.boost,.2);a.rm=tNow+.25}if(a==me){tone(110,40,.25,.7);hiss(.12,.4,500,'lowpass');shake=max(shake,.5);RP.mark(1.1,'Out of the way')}else if(b==me)tone(100,36,.28,.8);return}}
