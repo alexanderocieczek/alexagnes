@@ -457,6 +457,10 @@ const PADS = (() => {
     }
     if (phase == "replay" && P.list.some((b) => b.gq || b.wq)) skipNow();
     for (const b of P.list) {
+      if (b.gq && phase == "wheel" && BRIEF.on && !b.rdy) {
+        b.rdy = 1;
+        tone(660, 990, 0.12, 0.2, "triangle");
+      }
       b.gq = 0;
       if (phase != "race") {
         b.wq = b.jq = b.tq = 0;
@@ -483,10 +487,11 @@ const PADS = (() => {
         o.kn = cardN;
         o.g = b.got || 0;
       }
+      if (b.rdy) o.rd = 1;
       s[b.id] = o;
     }
     const more = SHOW && SHOW.k < SHOW.n;
-    net.set({ v: "h", ph: phase, m: GM[mode].n, md: mode, sh: shared() ? 1 : 0, s, fin: phase == "end" && !more ? 1 : 0, first: ((_a = P.list.find((b) => b.id != "kb")) == null ? void 0 : _a.id) || "" });
+    net.set({ v: "h", ph: phase, m: GM[mode].n, md: mode, sh: shared() ? 1 : 0, s, fin: phase == "end" && !more ? 1 : 0, first: ((_a = P.list.find((b) => b.id != "kb")) == null ? void 0 : _a.id) || "", br: BRIEF.on ? 1 : 0, cl: BRIEF.on ? BRIEF.list(mode).map((x) => shared() && x[0] == "Steer" ? ["Go", "Point where you want to go."] : x) : 0 });
   };
   function start() {
     if (!P.list.length) return;

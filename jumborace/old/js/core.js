@@ -137,7 +137,17 @@ function splitShadows() {
     }
     if (!sm.autoUpdate || !l.includes(suns[0])) return draw_(l.filter((x) => x !== suns[2]), s, c);
     const m1 = suns[1].target.position, dm = hypot(m1.x - MID.x, m1.y - MID.y, m1.z - MID.z);
-    if (--MID.n <= 0 || dm > 9) {
+    if (VIEW && VIEW[2] < R.domElement.width * 0.9 || VIEW && VIEW[3] < R.domElement.height * 0.9) {
+      if (MID.x < 1e8) {
+        MID.x = 1e9;
+        suns[1].target.position.set(0, -900, 0);
+        suns[1].position.set(0, -700, 0);
+        suns[1].target.updateMatrixWorld();
+        suns[1].updateMatrixWorld();
+        suns[1].shadow.needsUpdate = true;
+        draw_([suns[1]], s, c);
+      }
+    } else if (--MID.n <= 0 || dm > 9) {
       MID.n = isPhone ? 3 : 2;
       MID.x = m1.x;
       MID.y = m1.y;

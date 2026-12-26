@@ -813,9 +813,10 @@ function stepHot(dt) {
 function hotBang() {
   const h = HB.e;
   if (!h) return;
-  if (h.save && !away(h)) {
-    h.save = 0;
+  if (h.save > 0 && !away(h)) {
+    h.save--;
     HB.t = HB.T = 5;
+    h.temper = min(h.temper, 40);
     if (h == me) toast("Second chance! Pass it on", 1.2);
     hiss(0.3, 0.4, 900);
     return;
@@ -1529,7 +1530,10 @@ const GM = {
       return [x, z, atan2(PO.x - x, PO.z - z), PO.y + 0.1, near(x, z).i, 0];
     },
     init() {
-      E.forEach((e) => e.out = 0);
+      E.forEach((e) => {
+        e.out = 0;
+        e.save = (e == me || e.pad || e.net ? 1 : 0) + pk(e, "wind");
+      });
       HB.e = null;
       HB.T = HB.t = 11;
       barrelM.visible = false;
@@ -1698,9 +1702,9 @@ function stepTiles(dt) {
   if (NET.guest) return;
   T_.nt -= dt;
   const up = TILE.filter((t) => t.s == 0);
-  if (T_.nt < 0 && up.length > 7) {
+  if (T_.nt < 0 && up.length > (raceT > 66 ? 0 : raceT > 48 ? 3 : 7)) {
     const n = up.length > 40 ? 2 : 1;
-    T_.nt = up.length > 40 ? 1.7 : up.length > 19 ? 1.5 : 2.1;
+    T_.nt = up.length > 40 ? 1.7 : up.length > 19 ? 1.4 : raceT > 48 ? 2.6 : 1.9;
     const m = max(...up.map((t) => t.k + T_.rnd[t.i])), l = up.sort((a, b) => b.k + T_.rnd[b.i] - a.k - T_.rnd[a.i]);
     for (let i = 0; i < n; i++) shakeTile(l[i]);
   }
@@ -1718,7 +1722,7 @@ function roofBrain(e, d) {
   let b = null, bs = 1e9;
   for (const o of E) {
     if (o == e || o.out) continue;
-    const ox = o.x - RF.x, oz = o.z - RF.z, q2 = hypot(ox, oz), dd = hypot(o.x - e.x, o.z - e.z), s = dd - q2 * 0.7 + (o == e.kby ? -4 : 0) + (o == me || o.pad ? [7, 3, 0][diffI] : 0);
+    const ox = o.x - RF.x, oz = o.z - RF.z, q2 = hypot(ox, oz), dd = hypot(o.x - e.x, o.z - e.z), s = dd - q2 * 0.7 + (o == e.kby ? -4 : 0) + (o == me || o.pad ? [13, 7, 2][diffI] : 0);
     if (s < bs) {
       bs = s;
       b = o;
@@ -1748,17 +1752,29 @@ function roofOut(e) {
   if (e.save > 0) {
     e.save--;
     for (let k = 0; k < 40; k++) FX.emit(DROP, e.x + rd(1.6), WY + 0.3, e.z + rd(1.6), rd(4), 16 + random() * 14, rd(4), 0.22, 0, 1.2, "#dff4f6", 0.9, 14);
-    e.vy = 25 * sqrt(tw.g);
     e.air = 1;
     e.airT = 0;
     e.temper = min(e.temper, 30);
     e.rod = 0;
-    const a = atan2(RF.x - e.x, RF.z - e.z), d = hypot(RF.x - e.x, RF.z - e.z);
-    e.ph = a;
-    e.v = clamp(d / 2, 6, 16);
-    e.y = max(e.y, WY + 1);
+    e.tum = 0;
+    e.flop = 0;
+    e.stun = 0;
+    e.kT = 0;
+    {
+      let b = null, bs = 1e9;
+      for (const t of TILE) {
+        if (t.s) continue;
+        const x = RF.x + t.x, z = RF.z + t.z, s = t.k * 2.2 + GM.roof.rnd[t.i] + E.reduce((q2, o) => o != e && !o.out ? q2 + max(0, 9 - hypot(o.x - x, o.z - z)) : q2, 0) * 0.8;
+        if (s < bs) {
+          bs = s;
+          b = t;
+        }
+      }
+      if (!b) return void (e.save = 0);
+      e.sp = { t: 0, x0: e.x, z0: e.z, y0: max(e.y, WY + 0.5), b };
+    }
     splash(e.x, e.z, 2);
-    e.imm = 2;
+    e.im = tNow + 3.4;
     if (e == me) {
       toast("The lake spits you back", 1.4);
       trumpet(0.2, 1.2, 0.6);
@@ -1801,6 +1817,7 @@ GM.roof = {
   init() {
     RF.on = 1;
     tileM.visible = true;
+    tw.grip = max(tw.grip, 0.42);
     const r = rng(RND.seed + 5);
     this.rnd = TILE.map(() => r() * 0.9);
     this.nt = 9;
@@ -1811,7 +1828,7 @@ GM.roof = {
     E.forEach((e) => {
       e.out = 0;
       e.y = WY + RF.h;
-      e.save = (e == me || e.pad || e.net ? 2 : 1) + pk(e, "wind");
+      e.save = (e == me || e.pad || e.net ? tw.hop || tw.g < 1 || diffI < 1 ? 2 : 1 : 1) + pk(e, "wind");
     });
   },
   clean() {
@@ -1830,15 +1847,41 @@ GM.roof = {
     });
   },
   tick(d) {
+    for (const e of E) {
+      const s = e.sp;
+      if (!s) continue;
+      if (e.out) {
+        e.sp = null;
+        continue;
+      }
+      s.t += d / 1.35;
+      const k = min(1, s.t), h = k * k * (3 - 2 * k), x1 = RF.x + s.b.x, z1 = RF.z + s.b.z, j = smooth(0.22, 1, k);
+      e.x = lerp(s.x0, x1, j);
+      e.z = lerp(s.z0, z1, j);
+      e.y = lerp(s.y0, WY + RF.h + 0.4, h) + sin(k * PI) * 9;
+      e.vy = 0;
+      e.v = 2;
+      e.air = 1;
+      const a = atan2(x1 - s.x0, z1 - s.z0);
+      e.th += wrap(a - e.th) * min(1, 6 * d);
+      e.ph = e.th;
+      if (random() < 0.5) FX.emit(DROP, e.x + rd(1.5), e.y + random() * 2, e.z + rd(1.5), rd(2), -2, rd(2), 0.18, 0, 0.8, "#dff4f6", 0.9, 14);
+      if (k >= 1) {
+        e.sp = null;
+        e.vy = -3;
+        e.v = 4;
+        e.i = near(e.x, e.z).i;
+      }
+    }
     stepTiles(d);
-    for (const e of E) if (e.y < WY + RF.h - 1.5) {
+    for (const e of E) if (!e.sp && e.y < WY + RF.h - 1.5) {
       const x = e.x - RF.x, z = e.z - RF.z, r = hypot(x, z) || 1, t = TILE.at(e.x, e.z);
       if (t && t.s < 2) {
         e.x += x / r * 16 * d;
         e.z += z / r * 16 * d;
       }
     }
-    for (const e of E) if (!freeze && !e.out && !away(e) && e.y < WY + 1.2) roofOut(e);
+    for (const e of E) if (!freeze && !e.out && !e.sp && !away(e) && e.y < WY + 1.2) roofOut(e);
     const l = E.filter((e) => !e.out);
     if (!freeze && (l.length < 2 || me.out && !NET.on && !PADS.on && me.outT > 1.5)) {
       if (l.length > 1) l.sort((a, b) => hypot(b.x - RF.x, b.z - RF.z) - hypot(a.x - RF.x, a.z - RF.z)).slice(0, -1).forEach((e) => e.out = E.filter((o) => o.out).length + 1);
@@ -1855,7 +1898,7 @@ GM.roof = {
 };
 function ram(A, B, nx, nz) {
   for (const [a, b, s] of [[A, B, 1], [B, A, -1]]) {
-    if (a.air && a.flop || b.rm > tNow || a.v < 6 || b.out) continue;
+    if (a.air && a.flop || b.rm > tNow || a.v < 6 || b.out || b.im > tNow) continue;
     const f = (sin(a.ph) * nx + cos(a.ph) * nz) * s * a.v, g = (sin(b.ph) * nx + cos(b.ph) * nz) * s * b.v, rel = f - max(0, g);
     if (f < 6.5 || rel < 5) continue;
     b.rm = tNow + 0.55;

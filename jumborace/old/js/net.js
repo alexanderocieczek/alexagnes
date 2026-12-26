@@ -237,6 +237,17 @@ const NET = (() => {
     if (room && !N_.guest) begin();
     else if (!room) newShow();
   }
+  N_.ready = () => {
+    mine.rd = cur;
+    room == null ? void 0 : room.set({ rd: cur });
+  };
+  N_.notReady = () => {
+    const o = others();
+    return N_.roster.filter((id) => id != N_.id).map((id) => {
+      var _a2;
+      return (_a2 = o.find((p) => p.id == id)) == null ? void 0 : _a2.p;
+    }).filter((p) => p && p.rd !== cur).map((p) => clean(p.n) || "a friend");
+  };
   N_.selfie = (v) => {
     mine.sf = v;
     room == null ? void 0 : room.set({ sf: v });

@@ -13,7 +13,7 @@
 #pad .bt{position:relative;padding:10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:.8fr 1.25fr;gap:10px;padding-bottom:max(12px,env(safe-area-inset-bottom));padding-right:max(12px,env(safe-area-inset-right))}#pad .bt button{border-radius:26px;font:400 25px "Rozha One",Georgia,serif;background:#fff1d626}#pad .bt .w{grid-column:1/-1;background:#ffb21a;color:#3a0b22;font-size:40px}#pad .bt button.d{filter:brightness(1.35);transform:scale(.97)}
 #pad .bars{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:6px;pointer-events:none}#pad .bars i{display:block;height:15px;border-radius:8px;background:#fff1d62e;overflow:hidden;position:relative}#pad .bars s{position:absolute;top:0;right:0;bottom:0;left:0;transform-origin:0 50%;background:#fff}#pad .bars u{position:absolute;left:4%;width:38%;top:0;bottom:0;background:#22b57a}#pad .bars .tm s{background:#ff8a1a}
 #pad .msg{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 30px/1.1 "Rozha One",Georgia,serif;pointer-events:none;opacity:0;text-shadow:0 2px 0 #3a0b22,0 0 12px #3a0b22;padding:0 10px}#pad .msg.on{animation:pm 1.5s both}@keyframes pm{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%,75%{opacity:1;transform:none}100%{opacity:0}}
-#pad .cd{display:grid;gap:10px}#pad .cd button{background:#ffb21a;color:#3a0b22;border-radius:18px;padding:14px 18px;text-align:left;box-shadow:0 5px 0 #a85f08}#pad .cd b{font:400 24px/1.1 "Rozha One",Georgia,serif;display:block}#pad .cd button:disabled{opacity:.35;box-shadow:none}#pad .cd button.on{background:var(--c);color:#fff;opacity:1}
+#pad .cd{display:grid;gap:10px}#pad .cd button{background:#ffb21a;color:#3a0b22;border-radius:18px;padding:14px 18px;text-align:left;box-shadow:0 5px 0 #a85f08}#pad .cd b{font:400 24px/1.1 "Rozha One",Georgia,serif;display:block}#pad .cd button:disabled{opacity:.35;box-shadow:none}#pad .ct{margin:0;background:#fff1d61a;border-radius:14px;padding:9px 14px;font-size:16px;line-height:1.3}#pad .ct b{display:block;font:400 20px/1.15 "Rozha One",Georgia,serif;color:#ffd23c}#pad .cd button.on{background:var(--c);color:#fff;opacity:1}
 @media(orientation:portrait){#pad .play{grid-template-columns:1fr;grid-template-rows:1fr 1.05fr}#pad .jst{border-right:0;border-bottom:2px solid #fff1d61a}}
 </style>
 <section class="in" id="pj"><h1 id="ph">Play on a big screen</h1><ol id="hw"><li>On the TV or computer, open <b id="ho"></b></li><li>Press <b>Use phones as controllers</b></li><li>Type the code it shows here</li></ol><p id="ps" role="status"></p><input id="pc" maxlength="5" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Code from the big screen"><input id="pn" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Your name"><button class="go" id="pgo2">Take a selfie and join</button><button class="al" id="ph2">Play on this phone instead</button></section>
@@ -224,7 +224,28 @@
         $$("wt").textContent = s.g ? "Good choice" : "Pick a power";
         $$("ww").textContent = s.g ? "Waiting for the others." : "It lasts for the rest of the mela.";
         $$("wg").hidden = true;
+      } else if (h.ph == "wheel" && h.br) {
+        cardN = 0;
+        $$("wa").hidden = $$("we").hidden = true;
+        $$("wt").textContent = String(h.m || "").slice(0, 30);
+        const key = "b" + h.m + (s.rd ? 1 : 0);
+        if ($$("wc").dataset.k != key) {
+          $$("wc").dataset.k = key;
+          $$("wc").textContent = "";
+          if (!s.rd) for (const c of Array.isArray(h.cl) ? h.cl.slice(0, 7) : []) {
+            const d = document.createElement("p"), b = document.createElement("b"), t = document.createElement("span");
+            d.className = "ct";
+            b.textContent = String(c[0]).slice(0, 30);
+            t.textContent = String(c[1]).slice(0, 120);
+            d.append(b, t);
+            $$("wc").append(d);
+          }
+        }
+        $$("ww").textContent = s.rd ? "Waiting for the others." : "";
+        $$("wg").hidden = !!s.rd;
+        $$("wg").textContent = "I am ready";
       } else {
+        $$("wc").dataset.k = "";
         $$("wc").textContent = "";
         cardN = 0;
         const f = h.first == id;

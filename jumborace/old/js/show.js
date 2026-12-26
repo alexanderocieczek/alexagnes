@@ -94,6 +94,7 @@ function prepare(r) {
   stormOn = mode == "race" && !PADS.on && !tw.night && !tw.rain && layout.storm;
 }
 function wheel(r, quick) {
+  BRIEF.hide();
   prepare(r);
   go("wheel");
   const g = GM[r.k], w = TWISTS[r.tw];
@@ -153,9 +154,18 @@ function wheelStep(dt) {
     $("wd").innerHTML = `${tw.k == "plain" ? "" : `<b>${t.t}.</b> `}${isTouch ? g.tough : g.how}`;
     $("wd").classList.add("on");
   }
-  if (w.t > B + (w.q ? 1.7 : 2.5) || w.skip && w.t > 0.25) {
-    WH = null;
-    startRound();
+  if (w.br) {
+    if (BRIEF.step(dt)) {
+      WH = null;
+      startRound();
+    }
+    return;
+  }
+  if (w.t > B + (w.q ? 0.15 : 1.1) || w.skip && w.t > 0.25) {
+    if (window.NOBRIEF) {
+      WH = null;
+      startRound();
+    } else BRIEF.show(w);
   }
 }
 function startRound() {
@@ -173,7 +183,7 @@ function startRound() {
   $("low").classList.toggle("noitem", mode == "far");
   icon();
   show("hint", learned < 4 && mode != "far");
-  show("how", store.get("seen." + mode, 0) < 2);
+  show("how", false);
   $("how").innerHTML = isTouch ? GM[mode].tough : (store.get("races", 0) < 9 && mode != "far" ? "<kbd>←</kbd> <kbd>→</kbd> steer <kbd>Space</kbd> whack <kbd>↑</kbd> jump, then <kbd>↓</kbd> to flop <kbd>E</kbd> grab and throw<br>" : "") + GM[mode].how;
   store.set("seen." + mode, store.get("seen." + mode, 0) + 1);
   $("hud").dataset.m = mode;

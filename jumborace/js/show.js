@@ -14,7 +14,7 @@ const teardown=()=>{GM[mode].clean?.();TMR.length=0;for(const f of FLO){f.t=0;f.
 function prepare(r){teardown();Object.assign(RND,r);mode=r.k;setTwist(r.tw);WARD.calm();lineup();if(NET.on)NET.seat();course(ghost?ghost.seed:seed);BOMBS.length=0;dressCourse();for(const e of E){e.pk=SHOW?.pk?.[e.id]||{};if(pk(e,'wind'))e.save=1}const g=GM[mode];if(g.teams)g.teams();
  E.forEach((e,j)=>{const s=g.place(e,NET.on?e.seat:PADS.on?(e.pad?e.pi:PADS.list.length+j):j);Object.assign(e,{x:s[0],z:s[1],th:s[2],ph:s[2],y:s[3],i:at(s[4]),l:s[5]})});g.init?.();limT=g.time||0;RP.start();camYaw=me.th;camY=null;fc_=0;under=0;if(mode=='race'&&ghost&&ghost.laps==laps){mkGhost();ghostRun();ghostE.y=null;ghostE.g.visible=true}PADS.on&&(E.forEach(e=>e.vs=null),me.vs=null,vsave(me),E.forEach(e=>{if(e.pad&&e!=me)as(e,()=>{})}));stormOn=mode=='race'&&!PADS.on&&!tw.night&&!tw.rain&&layout.storm}
 function wheel(r,quick){
- prepare(r);go('wheel');const g=GM[r.k],w=TWISTS[r.tw];$('wr').textContent=SHOW?`Round ${SHOW.k} of ${SHOW.n}${SHOW.k==SHOW.n?', double points':''}`:NET.on?'With friends':'';$('wr').hidden=!$('wr').textContent;
+ BRIEF.hide();prepare(r);go('wheel');const g=GM[r.k],w=TWISTS[r.tw];$('wr').textContent=SHOW?`Round ${SHOW.k} of ${SHOW.n}${SHOW.k==SHOW.n?', double points':''}`:NET.on?'With friends':'';$('wr').hidden=!$('wr').textContent;
  const fill=(id,all,win,n)=>{const l=[];let p='';for(let i=0;i<n;i++){let x;do x=pickR(all);while(x==p&&all.length>1);l.push(p=x)}l.push(win);$(id).innerHTML=l.map(x=>`<li>${x}</li>`).join('');return n};
  WH={t:0,q:quick,a:fill('r1',ORDER.map(k=>GM[k].n),g.n,quick?0:13),b:fill('r2',TWK.filter(k=>k!='plain').map(k=>TWISTS[k].n),r.tw=='plain'?'No twist this time':w.n,quick?0:19),la:-1,lb:-1};$('wd').textContent='';$('wd').classList.remove('on');$('wheel').classList.toggle('quick',!!quick);reelTo('r1',0);reelTo('r2',0)}
 const reelTo=(id,v)=>{const u=$(id);u.style.transform=`translateY(${(-v*(u.firstElementChild?.offsetHeight||0)).toFixed(1)}px)`};
@@ -22,9 +22,10 @@ function wheelStep(dt){
  const w=WH;if(!w)return;w.t+=dt;const e=t=>1-(1-clamp(t,0,1))**3.2,A=w.q?0:1.35,B=w.q?0:2.05,a=e(w.t/A||1)*w.a,b=e(w.t/B||1)*w.b;reelTo('r1',a);reelTo('r2',b);
  if(!w.q&&(round(a)!=w.la||round(b)!=w.lb)){w.la=round(a);w.lb=round(b);tone(900,700,.03,.12,'square')}
  if(w.t>A&&!w.da&&!w.q){w.da=1;dha(0,1.2);shake=.3}if(w.t>B&&!w.db){w.db=1;if(!w.q){dha(0,1.4);na(.12,1.4);trumpet(.2*1,1.1,.6)}const g=GM[mode],t=TWISTS[RND.tw];$('wd').innerHTML=`${tw.k=='plain'?'':`<b>${t.t}.</b> `}${isTouch?g.tough:g.how}`;$('wd').classList.add('on')}
- if(w.t>B+(w.q?1.7:2.5)||w.skip&&w.t>.25){WH=null;startRound()}
+ if(w.br){if(BRIEF.step(dt)){WH=null;startRound()}return}
+ if(w.t>B+(w.q?.15:1.1)||w.skip&&w.t>.25){if(window.NOBRIEF){WH=null;startRound()}else BRIEF.show(w)}
 }
-function startRound(){if(PADS.on)PADS.begin();FACE3.dress();MUG.off();countT=INTRO.N3+INTRO.make();lastN=4;raceT=0;go('count');document.activeElement?.blur();trumpet(.2);icon();$('low').classList.toggle('noitem',mode=='far');icon();show('hint',learned<4&&mode!='far');show('how',store.get('seen.'+mode,0)<2);$('how').innerHTML=isTouch?GM[mode].tough:(store.get('races',0)<9&&mode!='far'?'<kbd>←</kbd> <kbd>→</kbd> steer <kbd>Space</kbd> whack <kbd>↑</kbd> jump, then <kbd>↓</kbd> to flop <kbd>E</kbd> grab and throw<br>':'')+GM[mode].how;store.set('seen.'+mode,store.get('seen.'+mode,0)+1);$('hud').dataset.m=mode;$('pause').hidden=!!NET.on;$('ts').textContent=mode=='race'||mode=='bill'?'Skid':'Brake'}
+function startRound(){if(PADS.on)PADS.begin();FACE3.dress();MUG.off();countT=INTRO.N3+INTRO.make();lastN=4;raceT=0;go('count');document.activeElement?.blur();trumpet(.2);icon();$('low').classList.toggle('noitem',mode=='far');icon();show('hint',learned<4&&mode!='far');show('how',false);$('how').innerHTML=isTouch?GM[mode].tough:(store.get('races',0)<9&&mode!='far'?'<kbd>←</kbd> <kbd>→</kbd> steer <kbd>Space</kbd> whack <kbd>↑</kbd> jump, then <kbd>↓</kbd> to flop <kbd>E</kbd> grab and throw<br>':'')+GM[mode].how;store.set('seen.'+mode,store.get('seen.'+mode,0)+1);$('hud').dataset.m=mode;$('pause').hidden=!!NET.on;$('ts').textContent=mode=='race'||mode=='bill'?'Skid':'Brake'}
 /* rivals quietly keep pace with you */
 const ADAPT={v:store.get('adapt',0)};
 /* the round is over: slow down, show the best moment, then the scores */

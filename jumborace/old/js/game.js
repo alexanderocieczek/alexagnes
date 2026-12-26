@@ -100,8 +100,26 @@ function course(sd) {
       P.push(p[0] + DX[i] * s, p[1], p[2] + DZ[i] * s);
       I_.push(0, 1 + (j + 1) % 26, 1 + j);
     }
+    for (let j = 0; j < 26; j++) {
+      const o2 = 3 + j * 3, k2 = 0.72;
+      P.push(c[0] + (P[o2] - c[0]) * k2, c[1] + (P[o2 + 1] - c[1]) * k2, c[2] + (P[o2 + 2] - c[2]) * k2);
+    }
+    I_.length = 0;
+    for (let j = 0; j < 26; j++) {
+      const a = 1 + j, b = 1 + (j + 1) % 26;
+      I_.push(0, b + 26, a + 26, a + 26, b + 26, a, b + 26, b, a);
+    }
     const gm = new T.BufferGeometry();
     gm.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+    {
+      const C = [];
+      for (let j = 0; j < 53; j++) {
+        const e_ = j > 0 && j < 27;
+        C.push(...e_ ? [0.62, 0.5, 0.42, 0] : [1, 1, 1, j ? 0.93 : 1]);
+      }
+      gm.setAttribute("color", new T.Float32BufferAttribute(C, 4));
+      gm.setAttribute("uv", new T.Float32BufferAttribute(Array.from({ length: 53 }, (_, j) => [P[j * 3] * 0.16, P[j * 3 + 2] * 0.16]).flat(), 2));
+    }
     gm.setIndex(I_);
     gm.computeVertexNormals();
     if (gm.attributes.normal.getY(0) < 0) {
@@ -109,7 +127,7 @@ function course(sd) {
       gm.setIndex(I_);
       gm.computeVertexNormals();
     }
-    const m = new T.Mesh(gm, (_a = course.mm) != null ? _a : course.mm = new T.MeshStandardMaterial({ color: "#3b2012", roughness: 0.16, envMapIntensity: 1.2 }));
+    const m = new T.Mesh(gm, (_a = course.mm) != null ? _a : course.mm = new T.MeshStandardMaterial({ color: "#6b4527", roughness: 0.3, envMapIntensity: 0.75, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, normalMap: TX_.water_n, normalScale: new T.Vector2(0.22, 0.22) }));
     m.receiveShadow = true;
     scene.add(m);
     const o = { i, l, r: R_, m };
@@ -244,12 +262,12 @@ function whack(e) {
   }
   if (mode == "ball" && e.tan <= 0 && !(e.wcd > 0)) {
     const dx = BL.x - e.x, dz = BL.z - e.z, d = hypot(dx, dz);
-    if (d < BR + 4.6 * max(1, tw.sc) && BL.y < e.y + 6 && (dx * sin(e.th) + dz * cos(e.th)) / d > 0.55) {
+    if (d < BR + (e == me ? 6 : 4.6) * max(1, tw.sc) && BL.y < e.y + 7 && (dx * sin(e.th) + dz * cos(e.th)) / d > (e == me ? 0.3 : 0.55)) {
       let th = e.th, k2 = 13;
       if (e == me) {
         const g = atan2(PO.x + (e.team ? -1 : 1) * (PO.hl + 2) - BL.x, PO.z - BL.z), df = wrap(g - th);
-        if (abs(df) < 1.35) th += df * 0.7;
-        k2 = 19;
+        if (abs(df) < 1.7) th += df * 0.85;
+        k2 = 21;
       }
       BL.vx += sin(th) * k2;
       BL.vz += cos(th) * k2;
@@ -288,7 +306,7 @@ function whack(e) {
     add = mine ? 17 : 30;
   } else e.combo = 0;
   if (e.fire > 0) add = 0;
-  e.temper += add * e.o.temper * (mine ? [0.75, 0.95, 1.1][diffI] * max(0.45, 1 - 0.17 * (stats.tan || 0)) : 0.7) * (pk(e, "skin") ? 0.5 : 1);
+  e.temper += add * e.o.temper * (mine ? [0.75, 0.95, 1.1][diffI] * max(0.45, 1 - 0.17 * (stats.tan || 0)) * (GM[mode].arena ? 0.7 : 1) : 0.7) * (pk(e, "skin") ? 0.5 : 1);
   stickHit(e);
   if (k == "good" && pk(e, "crack")) {
     const x = e.x - sin(e.th) * 4.5 * tw.sc, z = e.z - cos(e.th) * 4.5 * tw.sc, b = piece("bomb", [x, e.y + 1.2, z], 0, { tag: "x" });
@@ -546,12 +564,51 @@ function brain(e, dt) {
   }
   return { steer: clamp(-df * 2.6, -1, 1), brake: 0 };
 }
+function arenaHelp(e, d) {
+  const n = e.nw, r = e.role, y = e.easy;
+  e.nw = 9;
+  e.role = 0;
+  const o = mode == "ball" ? BL.goal > 0 ? null : ballBrain(e, d) : mode == "bomb" ? HB.e ? hotBrain(e, d) : null : roofBrain(e, d);
+  e.nw = n;
+  e.role = r;
+  e.easy = y;
+  return o;
+}
+function roofAir(e, d) {
+  if (e.sp || e.out || e.flop) return;
+  if (e.kT > 2.6) {
+    if (!(e.kv >= 0)) e.kv = max(6, e.v);
+    e.v = min(e.v, e.kv);
+    if (e.v > 9) return;
+  } else e.kv = -1;
+  if (e.y < WY + RF.h - 0.8) return;
+  const g = 24 * tw.g, h = max(0, e.y - WY - RF.h), t = min(1.6, (e.vy + sqrt(max(0, e.vy * e.vy + 2 * g * h))) / g) + 0.12;
+  if (alive(e.x + sin(e.ph) * e.v * t, e.z + cos(e.ph) * e.v * t) && hypot(e.x + sin(e.ph) * e.v * t - RF.x, e.z + cos(e.ph) * e.v * t - RF.z) < 24) return;
+  let b = null, bs = 1e9;
+  for (const q2 of TILE) {
+    if (q2.s) continue;
+    const s = hypot(RF.x + q2.x - e.x, RF.z + q2.z - e.z) + q2.k * 2.2;
+    if (s < bs) {
+      bs = s;
+      b = q2;
+    }
+  }
+  if (!b) return;
+  const dx = RF.x + b.x - e.x, dz = RF.z + b.z - e.z, l = hypot(dx, dz) || 1, p = min(l, min(e.kT > 2.6 ? 9 : 22, l / max(0.25, t)) * d);
+  e.v *= 1 - min(1, 5 * d);
+  e.x += dx / l * p;
+  e.z += dz / l * p;
+}
 function helpSteer(e, i, d) {
-  if (mode == "roof" && !e.air && !e.out && !(e.kT > 3.2) && e.v > 2) {
-    const l = 2.6 * tw.sc + e.v * 0.3;
+  if (mode == "roof" && e.air) roofAir(e, d);
+  if (mode == "roof" && !e.air && !e.out && !(e.kT > 3.2)) {
+    const l = 2.9 * tw.sc + max(0, e.v) * 0.34;
     if (alive(e.x, e.z) && !alive(e.x + sin(e.ph) * l, e.z + cos(e.ph) * l)) {
-      e.v *= 1 - min(1, 7 * d);
-      return __spreadProps(__spreadValues({}, i), { brake: e.v > 5 ? 1 : i.brake });
+      e.v *= 1 - min(1, 9 * d);
+      if (e.v < 4) e.v = min(e.v, 1.1);
+      const a2 = slew(e, RF.x, RF.z), own = abs(i.steer) > 0.12;
+      if (!i.stop) e.th = e.ph = e.th + clamp(own ? -i.steer * 2 : a2, -2.6, 2.6) * d;
+      return __spreadProps(__spreadValues({}, i), { steer: own ? i.steer : clamp(-a2 * 3, -1, 1), brake: e.v > 5 ? 1 : 0 });
     }
   }
   if (abs(i.steer) > 0.12) {
@@ -560,6 +617,10 @@ function helpSteer(e, i, d) {
   }
   e.free = (e.free || 0) + d;
   if (e.free < 0.12 || i.brake || e.air || e.tan > 0 || e.rod > 0 || e.surf != "road" && mode == "race") return i;
+  if (GM[mode].arena) {
+    const h = !i.stop && e.free > 0.18 && arenaHelp(e, d);
+    return h ? __spreadProps(__spreadValues({}, i), { steer: clamp(h.steer || 0, -0.9, 0.9), brake: h.brake && e.v > 15 ? 1 : 0 }) : i;
+  }
   if (mode == "bill") {
     const t = billAim(e, d);
     if (t) {
@@ -1182,7 +1243,7 @@ const burst = (txt, fill) => canvasTex(256, 256, (c) => {
   c.fillText(txt, 0, 2, 150);
 });
 const makeB = () => {
-  BTx = { ok: burst("Whack!", "#f0820f"), good: burst("Perfect", "#0f9a8e"), bad: burst("Ouch!", "#e0205c"), rev: burst("Payback!", "#e0205c") };
+  BTx = { ok: burst("Whack!", "#f0820f"), good: burst("Perfect", "#0f9a8e"), bad: burst("Too soon", "#e0205c"), rev: burst("Payback!", "#e0205c") };
   star.material.map = BTx.ok;
 };
 function pop(k) {
@@ -1298,7 +1359,7 @@ function hud(dt) {
       $("place").textContent = h.big;
       $("lap").textContent = h.lab;
       $("time").textContent = h.time;
-      $("gap").hidden = !h.gap;
+      $("gap").hidden = !h.gap || !$("road").hidden;
       if (h.gap) {
         $("gap").textContent = h.gap[0];
         $("gap").className = "chip " + (h.gap[1] ? "good" : "bad");
@@ -1888,8 +1949,9 @@ function frame(raw) {
     starT += dtR;
     if (starT < 0.55) {
       const rv = starK == "rev", z = rv ? 1.05 : 1, s = (starT < 0.08 ? starT / 0.08 * 3.1 : 3.1 - (starT - 0.08) * 1.6) * (W < 640 ? 0.85 : 1) * z, k = rv ? 0 : 2.5;
-      star.scale.set(s, s, 1);
       star.position.set(me.x - sin(me.th) * (rv ? -0.5 : 1.6) - cos(me.th) * k, me.y + (rv ? 5.6 : 4.4) + starT * 2, me.z - cos(me.th) * (rv ? -0.5 : 1.6) + sin(me.th) * k);
+      const sd = clamp(star.position.distanceTo(cam.position) / 11, 0.25, 1);
+      star.scale.set(s * sd, s * sd, 1);
       star.material.opacity = 1 - smooth(0.32, 0.55, starT);
     } else star.visible = false;
   }
@@ -1925,7 +1987,7 @@ function frame(raw) {
 function lookAside() {
   const t = me.out || me.tan > 0 ? null : mode == "ball" ? BL.on && !BL.goal ? BL : null : mode == "bomb" ? HB.e == me ? E.reduce((b, o) => o == me || o.out ? b : !b || near2(o, me) < near2(b, me) ? o : b, null) : HB.e : null;
   if (!t) return me.la = (me.la || 0) * 0.95;
-  const d = hypot(t.x - me.x, t.z - me.z), w = d < 4 ? 0 : smooth(4, 11, d) * (mode == "ball" ? 0.85 : 0.6), a = clamp(wrap(atan2(t.x - me.x, t.z - me.z) - me.ph), -1.35, 1.35);
+  const d = hypot(t.x - me.x, t.z - me.z), w = d < 4 ? 0 : smooth(4, 11, d) * (mode == "ball" ? 0.95 : 0.6), m = mode == "ball" ? 1.9 : 1.35, a = clamp(wrap(atan2(t.x - me.x, t.z - me.z) - me.ph), -m, m);
   return me.la = lerp(me.la || 0, a * w, 0.09);
 }
 let introWas = 0, introCls = false;
@@ -1956,7 +2018,7 @@ function camView(dtR, dt) {
   else {
     camYaw += wrap(me.ph + lookAside() - camYaw) * (1 - exp(-(GM[mode].arena ? 4.2 : 5.2) * dt));
     under = damp(under, me.roof < 90 ? 1 : 0, me.roof < 90 ? 9 : 4, dtR);
-    const zs = tw.sc < 1 ? 0.72 : tw.sc > 1 ? 1.5 : 1, D = zs * lerp((port ? 13.6 : 11.6) + (me.boost > 0 ? 0.7 : 0) + (me.air ? min(3, me.airT * 3) : 0), port ? 10 : 8.6, under), hy = zs * lerp(port ? 8 : 7, 3.9, under);
+    const zs = tw.sc < 1 ? 0.72 : tw.sc > 1 ? 1.5 : 1, ar = GM[mode].arena ? 1 : 0, D = zs * lerp((port ? 13.6 : 11.6) + ar * 2.2 + (me.boost > 0 ? 0.7 : 0) + (me.air ? min(3, me.airT * 3) : 0), port ? 10 : 8.6, under), hy = zs * lerp((port ? 8 : 7) + ar * 3, 3.9, under);
     camY = camY == null || phase == "count" ? me.y : damp(camY, me.y, me.air ? 5 : 9, dt);
     shake = max(0, shake - dtR * 2.2);
     const k = calm ? 0 : shake * shake * 0.7;
@@ -1970,15 +2032,17 @@ function camView(dtR, dt) {
     cam.position.x += rd(k);
     cam.position.y += rd(k);
     cam.position.z += rd(k);
+    let ao = 0;
     const f0 = floorAt(cam.position.x, cam.position.z, me.y + 2);
     if (GM[mode].arena && abs(cam.position.z - PO.z) < GW + 4) {
       const o = max(0, abs(cam.position.x - PO.x) - PO.hl + 1.2);
+      ao = o;
       cam.position.x -= Math.sign(cam.position.x - PO.x) * o;
       cam.position.y += o * 0.62;
     }
     cam.position.y = max(cam.position.y, f0.h + 1.5, terrain(cam.position.x, cam.position.z) + 1.5);
     if (me.roof < 90) cam.position.y = min(cam.position.y, me.roof - 0.6);
-    const lk = lerp(9, 7, under);
+    const lk = lerp(9, 7, under) * (1 - min(0.8, ao / 10));
     cam.lookAt(lerp(me.x + sin(camYaw) * lk, me.x, c), lerp(camY + zs * lerp(port ? 2.9 : 2.7, 2.9, under), me.y + 4.3, c), lerp(me.z + cos(camYaw) * lk, me.z, c));
     if (phase == "count") {
       const s = smooth(INTRO.N3, INTRO.N3 - 1.15, countT);
@@ -2203,9 +2267,9 @@ addEventListener("keydown", (e) => {
   }
   if (phase == "wheel" || phase == "replay") {
     if (e.repeat || CLIP.busy) return;
-    if (e.key == " " || e.key == "Enter" || e.key == "Escape") {
+    if (e.key == " " || e.key == "Enter" || e.key == "Escape" && !BRIEF.on) {
       e.preventDefault();
-      skipNow();
+      skipNow(e);
     }
     return;
   }
@@ -2269,8 +2333,12 @@ $("tj").addEventListener("pointerdown", (e) => {
   e.preventDefault();
   if (phase == "race") tap.j = 1;
 });
-const skipNow = () => {
-  if (phase == "wheel" && WH && !NET.guest) WH.skip = 1;
+const skipNow = (e) => {
+  if (phase == "wheel" && BRIEF.on) {
+    if ((e == null ? void 0 : e.type) != "pointerdown") BRIEF.ready();
+    return;
+  }
+  if (phase == "wheel" && WH && !NET.on) WH.skip = 1;
   else if (phase == "replay" && !CLIP.busy) RP.skip();
 };
 for (const b of ["wheel", "replay"]) $(b).addEventListener("pointerdown", skipNow);

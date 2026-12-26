@@ -22,7 +22,7 @@ const near2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 /* ---- jump, second jump, belly flop ---- */
 function jump(e){
  if(freeze||e.tan>0||e.rod>0||e.out||e.idle||e.stun>0||e.noR>0||mode=='far')return;const mine=e==me,vj=12*pow(tw.g,.4);
- if(e.air&&!(e.airT<.32&&!e.jp&&!e.tum)){if(!pk(e,'beans')||e.dj)return;e.dj=1;e.vy=max(e.vy,0)*.3+vj*.95;e.flop=0;e.v=min(e.v+5,36);for(let k=0;k<16;k++)FX.emit(SMOKE,e.x-sin(e.th)*2*tw.sc,e.y+1.6*tw.sc,e.z-cos(e.th)*2*tw.sc,-sin(e.th)*9+rd(3),-3+rd(2),-cos(e.th)*9+rd(3),.8,2.8,1.4,k%2?'#a8c25a':'#8aa84a',.6);if(near2(e,me)<2500){tone(120,58,.38,.4,'sawtooth',0,260);tone(92,64,.3,.3,'square',.1,200)}if(mine){stats.fart=(stats.fart||0)+1;RP.mark(1.2,'Bean curry');emote(e,'laugh',.7)}return}
+ if(e.air&&!(e.airT<.32&&!e.jp&&!e.tum)){if(!pk(e,'beans')||e.dj)return flop(e);e.dj=1;e.vy=max(e.vy,0)*.3+vj*.95;e.flop=0;e.v=min(e.v+5,36);for(let k=0;k<16;k++)FX.emit(SMOKE,e.x-sin(e.th)*2*tw.sc,e.y+1.6*tw.sc,e.z-cos(e.th)*2*tw.sc,-sin(e.th)*9+rd(3),-3+rd(2),-cos(e.th)*9+rd(3),.8,2.8,1.4,k%2?'#a8c25a':'#8aa84a',.6);if(near2(e,me)<2500){tone(120,58,.38,.4,'sawtooth',0,260);tone(92,64,.3,.3,'square',.1,200)}if(mine){stats.fart=(stats.fart||0)+1;RP.mark(1.2,'Bean curry');emote(e,'laugh',.7)}return}
  if(e.jcd>0)return;e.jcd=.22;e.jp=1;e.vy=e.swim?8:vj*(e.boost>0?1.06:1);e.y+=.2;e.air=1;e.airT=0;e.trick=0;e.dj=0;e.flop=0;e.lift=0;e.squash=.7;if(near2(e,me)<1600)tone(150,430,.2,mine?.32:.1,'triangle');if(mine){hiss(.12,.2,700,'lowpass')}
  for(let k=0;k<10;k++){const a=k/10*6.28;FX.emit(SMOKE,e.x+cos(a)*1.3*tw.sc,e.y+.2,e.z+sin(a)*1.3*tw.sc,cos(a)*5,1,sin(a)*5,1,2,.8,DUST,.5)}}
 function flop(e){if(!e.air||e.flop||e.airT<.1||e.tan>0||e.tum)return;e.flop=1;e.vy=min(e.vy,0)-19*pow(tw.g,.3);e.v*=.75;if(e==me)tone(900,180,.32,.2,'triangle')}
@@ -36,7 +36,7 @@ function flopLand(e){
 const WAVES=[];function waveAt(x,y,z,r){let w=WAVES.find(w=>w.t>1);if(!w){if(WAVES.length>4)w=WAVES[0];else{const m=new T.Mesh(new T.RingGeometry(.82,1,56).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#fff1d0',transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));m.layers.set(WET);scene.add(m);WAVES.push(w={m})}}w.t=0;w.r=r;w.m.position.set(x,y,z);w.m.visible=true}
 const stepWaves=dt=>{for(const w of WAVES)if(w.t<=1){w.t+=dt*2.6;const s=w.r*(.2+.95*(1-(1-min(1,w.t))**2.4));w.m.scale.set(s,1,s);w.m.material.opacity=.75*max(0,1-w.t);if(w.t>1)w.m.visible=false}};
 /* someone pushes, someone flies */
-function knockBy(o,by,ix,iz,vy){if(o.pad&&o!=me)return as(o,()=>knockBy(o,by,ix,iz,vy));if(away(o)){if(by&&!away(by))NET.hit(o,'k',by,ix,iz,vy);return}const h=(pk(o,'heavy')?.55:1)*(o==me&&mode=='roof'?.72:1)*(by&&pk(by,'heavy')?1.3:1);shove(o,ix*h,iz*h,vy*sqrt(tw.g)*(.6+.4*h));o.kby=by;o.kT=4;hangOn(o,ix,iz);if(o==me){emote(o,'ouch',.8);shake=max(shake,.6);trumpet(.16,1.25,.4)}}
+function knockBy(o,by,ix,iz,vy){if(o.im>tNow)return;if(o.pad&&o!=me)return as(o,()=>knockBy(o,by,ix,iz,vy));if(away(o)){if(by&&!away(by))NET.hit(o,'k',by,ix,iz,vy);return}const h=(pk(o,'heavy')?.55:1)*((o==me||o.pad)&&mode=='roof'?.55:1)*(by&&pk(by,'heavy')?1.3:1);shove(o,ix*h,iz*h,vy*sqrt(tw.g)*(.6+.4*h));o.kby=by;o.kT=4;hangOn(o,ix,iz);if(o==me){emote(o,'ouch',.8);shake=max(shake,.6);trumpet(.16,1.25,.4)}}
 function hangOn(o,ix,iz){const R=o.m.R;if(R.hang<=0){R.hang=1.25;R.side=(ix*cos(o.th)-iz*sin(o.th))>0?-1:1}}
 /* ---- stick fights: a whack next to a rival lands on him ---- */
 function stickHit(e){

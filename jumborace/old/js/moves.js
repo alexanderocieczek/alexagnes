@@ -48,7 +48,7 @@ function jump(e) {
   if (freeze || e.tan > 0 || e.rod > 0 || e.out || e.idle || e.stun > 0 || e.noR > 0 || mode == "far") return;
   const mine = e == me, vj = 12 * pow(tw.g, 0.4);
   if (e.air && !(e.airT < 0.32 && !e.jp && !e.tum)) {
-    if (!pk(e, "beans") || e.dj) return;
+    if (!pk(e, "beans") || e.dj) return flop(e);
     e.dj = 1;
     e.vy = max(e.vy, 0) * 0.3 + vj * 0.95;
     e.flop = 0;
@@ -170,12 +170,13 @@ const stepWaves = (dt) => {
   }
 };
 function knockBy(o, by, ix, iz, vy) {
+  if (o.im > tNow) return;
   if (o.pad && o != me) return as(o, () => knockBy(o, by, ix, iz, vy));
   if (away(o)) {
     if (by && !away(by)) NET.hit(o, "k", by, ix, iz, vy);
     return;
   }
-  const h = (pk(o, "heavy") ? 0.55 : 1) * (o == me && mode == "roof" ? 0.72 : 1) * (by && pk(by, "heavy") ? 1.3 : 1);
+  const h = (pk(o, "heavy") ? 0.55 : 1) * ((o == me || o.pad) && mode == "roof" ? 0.55 : 1) * (by && pk(by, "heavy") ? 1.3 : 1);
   shove(o, ix * h, iz * h, vy * sqrt(tw.g) * (0.6 + 0.4 * h));
   o.kby = by;
   o.kT = 4;

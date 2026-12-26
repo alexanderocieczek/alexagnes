@@ -39,6 +39,8 @@ const NET=(()=>{
  /* the link is ready at once, so the share sheet opens on the tap itself */
  function addFriends(){if(!room&&!opening)pend=enter(LINK.code(6),true);LINK.share(url(),'Race me on an elephant. Tap to join:',said)}
  async function start(){if(SELFIE.on||opening&&!made)return;audio();N_.selfie(1);const r=await SELFIE.ask();N_.selfie(0);FACE3.take(r);if(opening&&made){said('Opening your party');await pend}if(phase!='friends')return;if(room&&!N_.guest)begin();else if(!room)newShow()}
+ /* everybody reads the controls first; the round starts when the last one is ready */
+ N_.ready=()=>{mine.rd=cur;room?.set({rd:cur})};N_.notReady=()=>{const o=others();return N_.roster.filter(id=>id!=N_.id).map(id=>o.find(p=>p.id==id)?.p).filter(p=>p&&p.rd!==cur).map(p=>clean(p.n)||'a friend')};
  N_.selfie=v=>{mine.sf=v;room?.set({sf:v});lobby()};
  async function joinIt(){if(opening||SELFIE.on)return;audio();nick=clean($('gnick').value)||nick;store.set('nick',nick);$('nick').value=nick;const c=gated;show('fgate',false);show('fon',true);$('riders').innerHTML='';$('fsay').textContent='Joining the party';show('inv',false);show('invq',false);const j=enter(c,false);const r=await SELFIE.ask();FACE3.take(r);if(await j){N_.selfie(0);N_.face()}}
  /* ---- rounds ---- */

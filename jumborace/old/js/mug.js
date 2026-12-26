@@ -246,7 +246,7 @@ const INTRO = (() => {
     }
     const R2 = e.m.R;
     R2.B.hd.getWorldPosition(h);
-    const S = 0.36 * R2.B.hd.getWorldScale(f).y, a = e.th + sc_ * (0.42 - 0.25 * k), D = S * lerp(5.4, 4.2, smooth(0, 1, k));
+    const S = 0.36 * R2.B.hd.getWorldScale(f).y, a = e.th + sc_ * (0.42 - 0.25 * k), D = S * lerp(5.4, 4.2, smooth(0, 1, k)) * (W < H ? 1.35 : 1);
     if (!cy || cy.e != e) cy = { e, y: h.y + S * 0.3, x: h.x, z: h.z };
     cy.x = lerp(cy.x, h.x, 0.2);
     cy.y = lerp(cy.y, h.y + S * 0.3, 0.2);
