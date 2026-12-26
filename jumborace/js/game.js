@@ -353,15 +353,15 @@ function clearView(D,me_=me){const me=me_;if(GM[mode].arena)return;const p=cam.p
 let last=0,gfx=store.get('gfx',0);
 /* keep it smooth: learn the screen's rhythm, step in whole beats, and trade sharpness for speed when needed */
 const DPR0=min(devicePixelRatio||1,isPhone?1.35:1.6),LADDER=isPhone?[[2,1],[1,1],[1,.85],[1,.72],[0,.72],[0,.6]]:[[3,1],[2,1],[2,.86],[1,.86],[1,.72],[0,.7],[0,.55]];
-const PACE={lv:gfx?0:isPhone?max(1,store.get('lv',1)-1):max(0,store.get('lv',0)-1),hz:[],p:1/60,skip:1,n:0,err:0,t:0,c:0,calmT:0,hold:1.5,bad:0,ph:''};
+const PACE={lv:gfx?0:isPhone?max(1,store.get('lv',1)-1):max(0,store.get('lv',0)-1),hz:[],p:1/60,skip:1,n:0,err:0,t:0,c:0,calmT:0,no:{},hold:1.5,bad:0,ph:''};
 /* how many pixels this window can afford */
 const sharp=()=>max(.5,min(DPR0,sqrt((isPhone?1.1e6:2.6e6)/max(1,innerWidth*innerHeight)))*LADDER[PACE.lv][1]);
 function setLevel(l){l=clamp(l,0,LADDER.length-1);PACE.lv=l;const [q]=LADDER[l];if(Q.v!=q)setQ(q);else size();PACE.hold=1.2;PACE.t=PACE.c=0;store.set('lv',l)}
 function pace(raw){
  if(PACE.hz.length<90){if(raw>.002&&raw<.05)PACE.hz.push(raw);if(PACE.hz.length==90){const a=[...PACE.hz].sort((x,y)=>x-y),m=a[18];PACE.p=[1/144,1/120,1/90,1/75,1/60].reduce((b,x)=>abs(x-m)<abs(b-m)?x:b,1/60);PACE.skip=PACE.p<1/100?2:1}}
  const beat=PACE.p*PACE.skip;
- if(gfx||document.hidden||hiBusy||raw>.3)return;if(PACE.ph!=phase){PACE.ph=phase;PACE.hold=max(PACE.hold,.8)}if((PACE.hold-=raw)>0)return;if(phase=='wheel'||phase=='replay'||CLIP.busy)return;
- PACE.t+=raw;PACE.c++;if(PACE.t<1)return;const f=PACE.t/PACE.c/beat;PACE.t=PACE.c=0;if(f>1.12){PACE.calmT=0;if(++PACE.bad>=(f>1.45?1:2)){PACE.bad=0;if(PACE.lv<LADDER.length-1)setLevel(PACE.lv+(f>1.9?2:1))}}else PACE.bad=0}
+ if(gfx||document.hidden||!document.hasFocus()||hiBusy||raw>.3)return;if(PACE.ph!=phase){PACE.ph=phase;PACE.hold=max(PACE.hold,.8)}if((PACE.hold-=raw)>0)return;if(phase=='wheel'||phase=='replay'||CLIP.busy)return;
+ PACE.t+=raw;PACE.c++;if(PACE.t<1)return;const f=PACE.t/PACE.c/beat;PACE.t=PACE.c=0;if(f>1.12){PACE.calmT=0;if(++PACE.bad>=(f>1.45?1:2)){PACE.bad=0;PACE.no[PACE.lv]=1;if(PACE.lv<LADDER.length-1)setLevel(PACE.lv+(f>1.9?2:1))}}else{PACE.bad=0;/* steady for a while: try sharper again, but never in the middle of a round */if(++PACE.calmT>3&&PACE.lv>0&&!PACE.no[PACE.lv-1]&&(phase=='attract'||phase=='end')){PACE.calmT=0;setLevel(PACE.lv-1)}}}
 const setQ=v=>{Q.v=v;suns.forEach((l,k)=>{const z=v>0?(isPhone?1024:2048):1024;if(l.shadow.mapSize.x!=z){l.shadow.mapSize.setScalar(z);l.shadow.map?.dispose();l.shadow.map=null}});farN=0;size()};
 function loop(t){requestAnimationFrame(loop);let raw=(t-last)/1000;if(raw<=0)return;if(PACE.hz.length>=90&&PACE.skip>1&&raw<PACE.p*(PACE.skip-.5))return;last=t;
  pace(raw);{const b=PACE.p*PACE.skip,n=max(1,round((raw+PACE.err)/b)),s=raw<.2?n*b:raw;PACE.err=clamp(PACE.err+raw-s,-b,b);raw=s}
