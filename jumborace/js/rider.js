@@ -7,8 +7,10 @@ const RK=Object.keys(RJ),SKN='#b27d55';
 let faceG,scarfN=0;
 /* how big a head is: painted, and with a photo */
 const HS0=1.38,HS1=1.95;
+/* the rider's own cloth-and-skin material: skin can take the colour of a photo */
+function skinMat(){const m=tintMat(),f=m.onBeforeCompile;m.userData.skin={value:V(1,1,1)};m.userData.glow={value:0};m.userData.mouth={value:0};m.onBeforeCompile=s=>{f(s);s.uniforms.uS=m.userData.skin;s.uniforms.uG=m.userData.glow;s.uniforms.uM=m.userData.mouth;s.vertexShader=s.vertexShader.replace('attribute float aM;','attribute float aM;uniform vec3 uS;varying float vSk;varying vec3 vHp;').replace('vec3 tt=uT;','vec3 tt=uT;vHp=position;vSk=smoothstep(.17,.07,distance(normalize(color.rgb+.0001),vec3(.892,.411,.183)))*(1.-aM);').replace('mix(.35,1.,color.a);','mix(.35,1.,color.a)*mix(vec3(1.),uS,vSk);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSk;varying vec3 vHp;uniform float uG,uM;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n/* an open photo mouth is a real hole in the head */if(uM>.03&&vHp.z>.06&&abs(vHp.x)<.0602){float hy=.7485-vHp.y;if(hy>-.004&&hy<.074*uM*(1.-pow(abs(vHp.x)/.0602,2.6))+.002)discard;}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vSk*uG;')};m.customProgramCacheKey=()=>'rider';return m}
 function mkRider(tint,hero){
- const rm=tintMat(),R=skinned('rider',hero?[0]:[0,1],rm);rm.userData.tint.value.set(tint).multiplyScalar(1.25);R.mat=rm;R.g.scale.setScalar(1.3);R.g.rotation.order='YXZ';
+ const rm=skinMat(),R=skinned('rider',hero?[0]:[0,1],rm);rm.userData.tint.value.set(tint).multiplyScalar(1.25);R.mat=rm;R.g.scale.setScalar(1.3);R.g.rotation.order='YXZ';
  R.J={};for(const k of RK)R.J[k]={a:[0,0,0],v:[0,0,0],t:[0,0,0]};R.kk=1;R.limp=0;R.o=[0,0,0];R.ov=[0,0,0];R.pp=V();R.pv=V();R.pa=V();R.al=V();R.first=1;R.em=null;R.gest=2+random()*3;R.bl=1+random()*3;R.f={open:0,brow:0,blink:0,gx:0,gy:0};R.hang=0;
  const hr=R.B.hd.userData.r;R.hat=new T.Group();R.hat.position.set(0,.71-hr[1],-.02);R.B.hd.add(R.hat);R.hs=HS0;R.B.hd.scale.setScalar(R.hs);R.hq=0;R.hqv=0;
  /* eyes, brows and a mouth that opens */
@@ -91,9 +93,9 @@ function rideAct(E,p,dt){
  /* look over the shoulder, all the way */
  const lb=p.lb;if(lb&&lb.k>.01&&!(p.fly>0)&&!(R.hang>0)){const k=lb.k,a=lb.a;addJ(R,'sp',0,a*.13*k,0);addJ(R,'ch',-.03*k,a*.20*k,0);addJ(R,'nk',0,a*.22*k,0);R.J.hd.t[1]=lerp(R.J.hd.t[1],a*.45,k);R.J.hd.t[0]=lerp(R.J.hd.t[0],-.12,k);open=max(open,.42*k);brow=lerp(brow,.6,k)}
  headPop(R,al.y,dt);if(em&&em.k=='laugh')open=.55+.45*sin(t*21);if(p.boost&&open<.5)open=.34+.16*sin(t*17);
- pupStep(R,F,dt,far);if(R.photo)R.ph.value=damp(R.ph.value,open,open>R.ph.value?26:11,dt);if(!far){if(!R.photo)faceStep(R,dt,open,brow,gx,gy);_rw.copy(R.pv);if(E.g.visible&&G_.visible)scarfStep(R,dt,_rw,E.g.position.y+3.15*sc);else scarfOff(R)}else scarfOff(R)}
+ pupStep(R,F,dt,far);if(R.photo)FACE3.pose(R,open,brow,dt);if(!far){if(!R.photo)faceStep(R,dt,open,brow,gx,gy);_rw.copy(R.pv);if(E.g.visible&&G_.visible)scarfStep(R,dt,_rw,E.g.position.y+3.15*sc);else scarfOff(R)}else scarfOff(R)}
 /* ---- on his own: thrown, bouncing, sitting up dizzy ---- */
 function looseAct(R,o,dt){
  const t=tNow;if(o.down){R.limp=damp(R.limp,.0,3,dt);setJ(R,'pel',0,0,0);setJ(R,'sp',.12,0,.1*sin(t*3));setJ(R,'ch',.12,0,.1*sin(t*3+.5));setJ(R,'hd',.1,.5*sin(t*3.2),.28*sin(t*3.2+1));setJ(R,'la',.25,0,-.1);setJ(R,'lf',-.1,0,0);setJ(R,'ra',-1.2,0,-.8);setJ(R,'rf',-1.4,0,.9);setJ(R,'lt',-.55,-.3,0);setJ(R,'rt',-.55,.3,0);setJ(R,'ls',-1.05,0,0);setJ(R,'rs',-1.05,0,0);faceStep(R,dt,.25,.3,sin(t*5),cos(t*5))}
  else{const fl=o.flap>0?sin(o.flap*38):0,spin=o.spin;R.limp=damp(R.limp,o.hit?1:o.glide?.35:.7,o.hit?30:4,dt);setJ(R,'pel',0,0,0);setJ(R,'sp',-.18,0,0);setJ(R,'ch',-.22,0,o.st*.2);setJ(R,'nk',-.25,0,0);setJ(R,'hd',-.45,-o.st*.3,0);setJ(R,'la',-.2,.2,1.5+.35*sin(t*19)+fl*.9);setJ(R,'lf',-.1,0,.25+.3*sin(t*21));setJ(R,'ra',-.2,-.2,-1.5-.35*sin(t*20+1)-fl*.9);setJ(R,'rf',-.1,0,-.25-.3*sin(t*22));setJ(R,'lt',.75+.3*sin(t*14),0,-.3);setJ(R,'rt',.75-.3*sin(t*14),0,.3);setJ(R,'ls',.5+.4*sin(t*15),0,0);setJ(R,'rs',.5-.4*sin(t*15),0,0);faceStep(R,dt,1,o.hit?-.6:1,0,0)}
- if(R.photo)R.ph.value=damp(R.ph.value,o.down?.15+.1*sin(t*3):.85+.15*sin(t*23),14,dt);pupStep(R,o.F,dt,0)}
+ if(R.photo)FACE3.pose(R,o.down?.15+.1*sin(t*3):.85+.15*sin(t*23),o.down?.2:o.hit?-.6:1,dt);pupStep(R,o.F,dt,0)}
