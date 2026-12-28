@@ -9,9 +9,12 @@ function geo(name,l=0){
  if(o.bi){g.setAttribute('skinIndex',new T.BufferAttribute(un64(o.bi),4));g.setAttribute('skinWeight',new T.BufferAttribute(un64(o.bw),4,true))}
  return GEO[k]=g;
 }
+/* the shadow of a finely modelled animal comes from its plainest copy: same outline, a fifth of the work. Both share one geometry, the shadow pass just draws the other half */
+function geoS(name,l){const k=name+l+'s',n=M[name].lod.length-1;if(GEO[k])return GEO[k];const a=geo(name,l);if(l>=n)return a;const b=geo(name,n),g=new T.BufferGeometry(),va=a.attributes.position.count,ia=a.index.array,ib=b.index.array;for(const q in a.attributes){const x=a.attributes[q],y=b.attributes[q],A=new x.array.constructor(x.array.length+y.array.length);A.set(x.array);A.set(y.array,x.array.length);g.setAttribute(q,new T.BufferAttribute(A,x.itemSize,x.normalized))}const I=new Uint16Array(ia.length+ib.length);I.set(ia);for(let i=0;i<ib.length;i++)I[ia.length+i]=ib[i]+va;g.setIndex(new T.BufferAttribute(I,1));g.userData.s=[ia.length,ib.length];g.setDrawRange(0,ia.length);a.dispose();return GEO[k]=g}
+const shA=(r,o,c,s,g)=>{const u=g.userData.s;if(u)g.setDrawRange(u[0],u[1])},shB=(r,o,c,s,g)=>{const u=g.userData.s;if(u)g.setDrawRange(0,u[0])};
 function rig(name){const B={},L=[];for(const [n,p,q] of M[name].bones){const b=new T.Bone();b.name=n;b.userData.r=q;const o=p?B[p].userData.r:[0,0,0];b.position.set(q[0]-o[0],q[1]-o[1],q[2]-o[2]);B[n]=b;L.push(b);if(p)B[p].add(b)}
  const root=L[0];root.updateMatrixWorld(true);return {B,root,sk:new T.Skeleton(L)}}
-function skinned(name,lods,mat,r=rig(name)){const g=new T.Group();g.add(r.root);const ms=lods.map(l=>{const m=new T.SkinnedMesh(geo(name,l),mat);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;g.add(m);m.bind(r.sk,new T.Matrix4());return m});return {g,B:r.B,ms,sk:r.sk}}
+function skinned(name,lods,mat,r=rig(name)){const g=new T.Group();g.add(r.root);const ms=lods.map(l=>{const m=new T.SkinnedMesh(geoS(name,l),mat);m.onBeforeShadow=shA;m.onAfterShadow=shB;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;g.add(m);m.bind(r.sk,new T.Matrix4());return m});return {g,B:r.B,ms,sk:r.sk}}
 
 function hideMat(o){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0}),U=m.userData={hot:{value:0},wet:{value:0},hol:{value:new T.Color('#ff2f80')},ho:{value:0},tone:{value:new T.Color(o.skin).multiplyScalar(o.bright||1)}};

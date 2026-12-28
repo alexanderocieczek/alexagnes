@@ -47,13 +47,14 @@ function stickHit(e){
 function bonked(b,e){if(b.pad&&b!=me)return as(b,()=>bonked(b,e));const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)||1;b.boost=0;b.v*=.72;b.hoV*=1;hangOn(b,dx,dz);b.m.R.em={k:'ouch',t:0,d:.7};const s=2.6;b.x+=dx/d*.4;b.z+=dz/d*.4;b.ph=atan2(sin(b.ph)*b.v+dx/d*s,cos(b.ph)*b.v+dz/d*s);anger(b,b==me?6:26);
  if(b==me){tone(500,180,.1,.35,'square',0,800);toast(e.name+' hit you!',.7);shake=max(shake,.4)}}
 /* ---- trunk: use what you carry, or pick something up ---- */
-function trunk(e){
- if(freeze||e.tan>0||e.rod>0||e.out||e.idle||e.noR>0||mode=='far')return;if(e.hold)return toss(e);if(e.item)return useItem(e);if(e.tcd>0)return;e.tcd=.45;
+const reach=e=>{
  const sc=tw.sc,rc=(4.4+pk(e,'sticky')*3.2)*max(.75,sc),fx=e.x+sin(e.th)*3*sc,fz=e.z+cos(e.th)*3*sc;let b=null,bs=1e9;
  for(const o of touching(fx,fz,e.y-.4,rc)){if(!GRABS[o.t.n]||o.st==1)continue;const a=abs(slew(e,o.x,o.z)),d=hypot(o.x-fx,o.z-fz);if(a>1.15)continue;const s=d+a*3-(o.t.n=='bomb'?3:0);if(s<bs){bs=s;b=o}}
  for(const o of LIVE){if(!GRABS[o.t.n]||(o.x-fx)**2+(o.z-fz)**2>rc*rc||abs(o.y-e.y-1.5)>3.5||abs(slew(e,o.x,o.z))>1.15)continue;const s=hypot(o.x-fx,o.z-fz)+1;if(s<bs){bs=s;b=o}}
  let r=null,rd2=(5.2+pk(e,'sticky')*2.6)*max(.8,sc);for(const o of E){if(o==e||o.out||o.idle||o.noR>0||o.imm>0||o.tan>0||mode=='ball'&&o.team==e.team)continue;const d=hypot(o.x-e.x,o.z-e.z);if(d<rd2&&abs(slew(e,o.x,o.z))<1.0&&abs(o.y-e.y)<3){rd2=d;r=o}}
- e.reT=.34;if(r&&!(e.scd>0)&&(e==me||random()<.35)){e.scd=e==me?3.5:9;return steal(e,r)}
+ return [r,b]};
+function trunk(e){
+ if(freeze||e.tan>0||e.rod>0||e.out||e.idle||e.noR>0||mode=='far')return;if(e.hold)return toss(e);if(e.item)return useItem(e);if(e.tcd>0)return;e.tcd=.45;const [r,b]=reach(e);e.reT=.34;if(r&&!(e.scd>0)&&(e==me||random()<.35)){e.scd=e==me?3.5:9;return steal(e,r)}
  if(!b){if(e==me)hiss(.12,.16,900,'bandpass',0,500);return}
  const l=LIVE.indexOf(b);if(l>=0)LIVE.splice(l,1);else if(b.st!=1)pOut(b);credit(b,e);b.st=1;b.moved=1;b.by=e;b.vx=b.vy=b.vz=0;if(b.t.n=='bomb'){const i=BOMBS.indexOf(b);if(i>=0)BOMBS.splice(i,1);b.fuse=9;BOMBS.push(b)}e.hold=b;e.hx=[b.x,b.y,b.z];e.hT=0;swD=true;if(e==me){tone(300,620,.1,.25,'triangle');stats.grab=(stats.grab||0)+1;icon()}}
 const PNAME={pot:'pot',crate:'crate',barrel:'barrel',melon:'melon',brass:'brass pot',hay:'hay bale',sack:'sack',bomb:'firework',stool:'stool',plant:'flower pot',drumP:'drum',rock:'rock',coconut:'coconut',wheel:'wheel',cot:'bed',parasol:'parasol',cart:'cart',bale:'cloth'};

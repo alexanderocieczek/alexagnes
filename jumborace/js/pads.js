@@ -11,7 +11,7 @@ const PADS=(()=>{
   stop_=null;net=r;LINK.awake();net?.set({v:'h',go:1});P.on=1;if(to&&L_)CAST.link(L_);seen={};say();list()}
  const url=()=>`${SHARE}#pad-${code}`;
  const drawQR=()=>LINK.qr($('qr'),url());
- const say=()=>{if(phase!='pads')return;const n=P.list.length;$('psay').textContent=n?n<4?`${n} ${n==1?'rider':'riders'} in. Room for ${4-n} more.`:'All four saddles are taken.':net?`Scan this with your phone camera. Or open ${SHARE.replace(/^https?:\/\//,'').replace(/\/$/,'')} on your phone, tap Play on a big screen and type the code.`:'Press K to ride with this keyboard.'};
+ const say=()=>{if(phase!='pads')return;const n=P.list.length;$('psay').textContent=n?n<4?`${n} ${n==1?'rider':'riders'} in. Room for ${4-n} more.`:'All four saddles are taken.':net?`Scan this with your phone camera. Or open ${SHARE.replace(/^https?:\/\//,'').replace(/\/$/,'')} on your phone, tap Use a TV or computer and type the code.`:'Press K to ride with this keyboard.'};
  function list(){$('plist').innerHTML=[0,1,2,3].map(i=>{const p=P.list[i];return p?`<li style="--c:${PCOL[i][0]}">${p.fs?`<img src="${esc(p.fs)}" alt="">`:''}<b>${esc(p.n||'Rider '+(i+1))}</b><span>${p.id=='kb'?'This keyboard':'Phone'}</span></li>`:'<li class="none">Free</li>'}).join('');$('pgo').hidden=!P.list.length;$('kbj').textContent=P.list.some(p=>p.id=='kb')?'Take the keyboard out':'Add this keyboard';say()}
  function kb(){const i=P.list.findIndex(p=>p.id=='kb');if(i>=0)P.list.splice(i,1);else if(P.list.length<4){const b=blank('kb');b.n='Keyboard';P.list.push(b)}list()}
  function close(){stop_?.now?.();stop_=null;net?.set({v:'x'});const r=net;net=null;setTimeout(()=>r?.leave(),250);P.on=0;P.list=[];P.split=0;hudOff();seen={}}
