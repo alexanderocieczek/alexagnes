@@ -68,9 +68,9 @@ function rideAct(E,p,dt){
  let open=p.boost?.28:0,brow=p.boost?-.35:.1,gx=st*-.8,gy=0;R.kk=1;R.limp=0;
  G_.rotation.set(0,0,0);let px=0,py=0,pz=0;
  if(p.air){const f=min(1,(p.airT||.4)*3);addJ(R,'la',-.5*f,0,.9*f);addJ(R,'lt',-.45*f,0,.1);addJ(R,'rt',-.45*f,0,-.1);addJ(R,'ls',-.5*f+.25*sin(t*17),0,0);addJ(R,'rs',-.5*f+.25*sin(t*17+2),0,0);open=.75;brow=.9;addJ(R,'hd',-.12*f,0,0)}
- /* the whack: wind up, twist, crack it down behind, recover */
- if(w<.62&&!(p.fly>0)){const a=smooth(0,.055,w)*(1-smooth(.055,.075,w)),b=smooth(.055,.10,w)*(1-smooth(.30,.60,w));R.kk=w<.2?3.2:1.3;
-  arm(R,'r',AP.wind,a);arm(R,'r',AP.hit,b);addJ(R,'ch',-.08*a+.10*b,.25*a-.72*b,.08*a);addJ(R,'sp',0,.1*a-.34*b,0);addJ(R,'hd',.05*b,.1*a-.5*b,.1*b);addJ(R,'la',-.25*b,0,.12*b);open=max(open,b*.55);brow=-.9*b;gx=-.8*b;gy=-.5*b}
+ /* the tickle: reach back, wriggle the feather on its side, enjoy it */
+ if(w<.62&&!(p.fly>0)){const a=smooth(0,.055,w)*(1-smooth(.055,.075,w)),b=smooth(.055,.10,w)*(1-smooth(.42,.62,w)),wq=sin(w*58)*b;R.kk=w<.5?3.2:1.3;
+  arm(R,'r',AP.wind,a);arm(R,'r',AP.hit,b);addJ(R,'ch',-.08*a+.10*b,.25*a-.72*b,.08*a);addJ(R,'sp',0,.1*a-.34*b,0);addJ(R,'hd',.05*b,.1*a-.5*b,.1*b);addJ(R,'la',-.25*b,0,.12*b);addJ(R,'ra',0,0,-.10*b+.09*wq);addJ(R,'rf',0,.12*wq,0);addJ(R,'rh',.10*wq,.10*wq,-.12*b+.26*wq);addJ(R,'ch',0,.05*wq,.03*wq);open=max(open,b*.62);brow=.75*b;gx=-.8*b;gy=-.5*b}
  if(p.trick>0){const q=p.trick;G_.rotation.y=q*2*PI;py+=sin(q*PI)*1.0;setJ(R,'la',0,0,2.2);setJ(R,'lf',0,0,.5);setJ(R,'ra',0,0,-2.2);setJ(R,'rf',0,0,-.4);setJ(R,'lt',-.6,0,.35);setJ(R,'rt',-.6,0,-.35);open=1;brow=1}
  if(p.dance){const b=t*13,k=sin(b);setJ(R,'la',-.3,0,1.9+.5*k);setJ(R,'lf',-.5,0,.9+.5*sin(b+1));setJ(R,'lh',0,1.2*k,.4);setJ(R,'ra',-.3,0,-1.9+.5*k);setJ(R,'rf',-.5,0,-.9+.5*sin(b+1));addJ(R,'sp',0,.3*k,.22*k);addJ(R,'ch',-.1,0,-.3*k);addJ(R,'hd',0,0,.28*k);py+=.12*abs(k);open=.6+.2*k;brow=.7}
  if(p.joy){const b=t*9;setJ(R,'la',-.25,0,2.0+.4*sin(b));setJ(R,'lf',-.35,0,.5+.4*sin(b*1.0+.8));setJ(R,'ra',-.25,0,-2.0+.4*sin(b+2));setJ(R,'rf',-.35,0,-.5+.4*sin(b+2.8));addJ(R,'ch',-.16,.22*sin(b*.5),0);addJ(R,'hd',-.18,.2*sin(b*.5+.6),.08*sin(b));py+=.16*abs(sin(b));open=.9;brow=.8;R.kk=1.2}

@@ -31,7 +31,7 @@ vec3 bmp(vec3 p,vec3 n,vec2 dh,float fd){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),
    cc=mix(cc,vec3(.62,.40,.22),(smoothstep(1.05,.0,vR.y)*.62+max(rn.y,0.)*.16)*(.5+.5*big)*step(vR.z,2.4)*(1.-uWet));
    vec2 pv=vec2(abs(vR.x)/1.3,vR.y/3.95);vec4 pt=texture2D(tP,pv);float pm=pt.a*smoothstep(1.3,1.5,vR.z)*smoothstep(.12,.42,rn.z)*(1.-ivory);cc=mix(cc,pt.rgb*(.75+.3*hB),pm*.9);
    float hn=smoothstep(.94-.5*uHo,1.02-.5*uHo,big*.55+.45*texture2D(tS,vR.zy*.5+vR.xy*.31).r);cc=mix(cc,uHol*(.7+.4*hB),hn*min(1.,uHo*3.)*.88);
-   cc=mix(cc,cc*vec3(2.3,.42,.32)+vec3(.05,.0,.0),uHot*(1.-pm*.5)*(1.-ivory));cc*=1.-.45*uWet*smoothstep(2.3,1.2,vR.y);
+   cc*=1.-.45*uWet*smoothstep(2.3,1.2,vR.y);
    diffuseColor.rgb=cc*mix(.22,1.,vColor.a);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.3,uWet*smoothstep(2.4,1.4,vR.y))-.12*hB+.1;')
   .replace('#include <normal_fragment_maps>','{float k=.030*smoothstep(46.,8.,vViewPosition.z);normal=bmp(-vViewPosition,normal,vec2(dFdx(hB),dFdy(hB))*k,faceDirection);}')};
@@ -49,9 +49,18 @@ function clothGeo(){if(clothG)return clothG;const {nu,nv,p}=M.cloth,g=new T.Buff
  for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)+n.getX(i)*.035,a.getY(i)+n.getY(i)*.035,a.getZ(i)+n.getZ(i)*.035);return clothG=g}
 const goldM=()=>goldM.m??=new T.MeshStandardMaterial({color:'#e8ad42',metalness:.9,roughness:.32});
 let stickG,garG;
-function stickMesh(){stickG??=(()=>{const g=[],t=new T.Color();const add=(geo,c,y)=>{geo=geo.toNonIndexed();geo.translate(0,y,0);t.set(c);g.push([geo,[t.r,t.g,t.b]])};for(let i=0;i<9;i++)add(new T.CylinderGeometry(.026-.001*i,.027-.001*i,.14,10),i%2?'#ffc53a':'#c0143f',-.05-i*.14);add(new T.SphereGeometry(.05,12,10),'#ffc53a',-1.24);add(new T.ConeGeometry(.045,.2,8),'#ff3d8a',-1.36);
-  const P=[],N=[],C=[];for(const [q,c] of g){P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array);for(let i=0;i<q.attributes.position.count;i++)C.push(...c)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(C,3));return o})();
- const m=new T.Mesh(stickG,stickMesh.m??=new T.MeshStandardMaterial({vertexColors:true,roughness:.45}));m.castShadow=true;return m}
+/* the giant tickling feather: a peacock's, fallen by itself. Drawn once as a picture, bent, and always swaying a little */
+function featherTex(){return stickMesh.t??=(()=>{const w=256,h=640,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),X=w/2,rnd=i=>{const v=Math.sin(i*91.7)*43758.5;return v-Math.floor(v)};x.lineCap='round';
+ /* barbs: loose at the bottom, a full round fan at the tip */
+ for(let i=0;i<300;i++){const t=i/300,y=h-14-t*(h-150),sd=i%2?1:-1,len=(26+92*Math.sin(Math.min(1,t*1.05)*1.5))*(.86+.28*rnd(i)),up=26+66*t;x.strokeStyle=['#0f7a45','#1f9a52','#3fb85a','#8fbf3a','#c9a531'][Math.floor(rnd(i+.4)*4.99)];x.lineWidth=3.4+2.2*t;x.beginPath();x.moveTo(X,y);x.quadraticCurveTo(X+sd*len*.62,y-up*.25,X+sd*len,y-up);x.stroke()}
+ for(let i=0;i<150;i++){const a=-Math.PI*(i/149),r=92+26*rnd(i+.7);x.strokeStyle=['#1f9a52','#3fb85a','#8fbf3a','#d8b23a'][Math.floor(rnd(i+.1)*3.99)];x.lineWidth=5;x.beginPath();x.moveTo(X+Math.cos(a)*40,150+Math.sin(a)*40);x.lineTo(X+Math.cos(a)*r,150+Math.sin(a)*r*1.12);x.stroke()}
+ /* the eye */
+ for(const [c_,a,b,dy] of [['#c9962c',70,84,0],['#8a4a1c',60,73,2],['#e0b83a',50,62,5],['#12b3c0',43,54,8],['#1747c4',29,37,17],['#141a5e',17,22,24]]){x.fillStyle=c_;x.beginPath();x.ellipse(X,150+dy,a,b,0,0,7);x.fill()}
+ x.globalAlpha=.16;x.strokeStyle='#fff6dc';x.lineWidth=2;for(let i=0;i<46;i++){const a=i/46*6.28;x.beginPath();x.moveTo(X+Math.cos(a)*20,158+Math.sin(a)*24);x.lineTo(X+Math.cos(a)*66,152+Math.sin(a)*80);x.stroke()}x.globalAlpha=1;
+ x.strokeStyle='#f6ecd2';x.lineWidth=7;x.beginPath();x.moveTo(X,h);x.lineTo(X,236);x.stroke();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t})()}
+function stickMesh(){stickG??=(()=>{const g=new T.PlaneGeometry(.88,2.05,4,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),t=.5-p.getY(i)/2.05;/* 0 at the hand, 1 at the tip */p.setXYZ(i,X,-.16-t*2.05,.34*t*t-.5*X*X)}const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i));g.computeVertexNormals();return g})();
+ const M_=stickMesh.m??=(()=>{const m=new T.MeshStandardMaterial({map:featherTex(),alphaTest:.42,side:T.DoubleSide,roughness:.5,emissive:'#fff',emissiveMap:featherTex(),emissiveIntensity:.14});m.onBeforeCompile=s=>{s.uniforms.uTm=G.time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uTm;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fq=position.y*position.y*.24;transformed.x+=sin(uTm*7.+position.y*2.2)*.055*fq;transformed.z+=cos(uTm*5.3+position.y*1.7)*.075*fq;')};m.customProgramCacheKey=()=>'feather';return m})();
+ const m=new T.Mesh(stickG,M_),q=m.quill=new T.Mesh(stickMesh.q??=(()=>{const g=new T.CylinderGeometry(.026,.017,.62,7);g.translate(0,-.12,0);return g})(),stickMesh.qm??=new T.MeshStandardMaterial({color:'#f3e7c8',roughness:.45}));m.add(q);m.castShadow=true;return m}
 function elephant(o,hero){
  const E=skinned('elephant',hero?[0]:[1,2],hideMat(o)),{B}=E,b0=B.body.userData.r;E.mat=E.ms[0].material;
  const on=(m,bone,x=0,y=0,z=0)=>{const r=B[bone].userData.r;m.position.set(x-r[0],y-r[1],z-r[2]);B[bone].add(m);m.castShadow=true;return m};
@@ -66,7 +75,7 @@ function elephant(o,hero){
  for(const f of ['fL','fR'])for(let i=0;i<2;i++)on(new T.Mesh(elephant.an??=new T.TorusGeometry(.225,.024,8,26).rotateX(PI/2),goldM()),f+'1',(f=='fL'?1:-1)*.47,.5+i*.075,.93);
  const Rr=mkRider(o.turban||o.cloth,hero);E.R=Rr;E.seat=V(0,3.50-b0[1],.50-b0[2]);Rr.g.position.copy(E.seat);B.body.add(Rr.g);
  const h=Rr.B.rh.userData.r,u=V(-.6,-.72,.33).normalize(),sd=u.clone().cross(V(0,0,1)).normalize();E.stick=stickMesh();E.stick.quaternion.setFromUnitVectors(V(0,-1,0),sd.clone().addScaledVector(u,.25).normalize());E.stick.position.set(-.505-h[0],.165-h[1],.102-h[2]).addScaledVector(u,.062).addScaledVector(sd,-.12);Rr.B.rh.add(E.stick);
- E.stick2=stickMesh();E.stick2.scale.setScalar(1.3);const t=B.t8.userData.r;E.stick2.position.set(0,.3-t[1],3.08-t[2]);E.stick2.rotation.x=-1.9;E.stick2.visible=false;B.t8.add(E.stick2);
+ E.stick2=stickMesh();E.stick2.scale.setScalar(1.12);const t=B.t8.userData.r;E.stick2.position.set(0,.3-t[1],3.08-t[2]);E.stick2.rotation.x=-1.9;E.stick2.visible=false;B.t8.add(E.stick2);
  E.lod=0;return E;
 }
 function setLod(E,far){if(E.ms.length>1){E.ms[0].visible=!far;E.ms[1].visible=far}if(E.R.ms.length>1){E.R.ms[0].visible=!far;E.R.ms[1].visible=far}E.lod=far?1:0;E.R.face.visible=!far&&!E.R.photo}

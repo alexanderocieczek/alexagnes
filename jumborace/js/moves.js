@@ -3,19 +3,19 @@ const PERKS={
  beans:{n:'Bean curry',t:'Jump again in the air. Smelly.',i:'<path d="M6 15c-3-1-4-5-1-7s6 0 7 3 5 3 7 1" fill="none" stroke="#7a4a1e" stroke-width="4" stroke-linecap="round"/><circle cx="17" cy="6" r="2" fill="#8fbf4a"/><circle cx="20.5" cy="8.5" r="1.3" fill="#8fbf4a"/>'},
  bottom:{n:'Big bottom',t:'Belly flops hit twice as far.',i:'<circle cx="8.5" cy="11" r="6" fill="#9a9298"/><circle cx="15.5" cy="11" r="6" fill="#8b838a"/><path d="M3 20h18" stroke="#e0205c" stroke-width="2.4" stroke-linecap="round"/>'},
  sticky:{n:'Sticky trunk',t:'Grab from further. Throw harder.',i:'<path d="M5 4c0 9 3 14 9 14 4 0 5-3 4-5" fill="none" stroke="#8b838a" stroke-width="4.4" stroke-linecap="round"/><circle cx="18" cy="9" r="3" fill="#b5532c"/>'},
- long:{n:'Longer stick',t:'Reach rivals from much further away.',i:'<path d="M4 20L20 4" stroke="#c0143f" stroke-width="3.6" stroke-linecap="round"/><path d="M8 16l2-2M13 11l2-2" stroke="#ffc53a" stroke-width="3.6"/>'},
+ long:{n:'Longer feather',t:'Reach rivals from much further away.',i:'<path d="M3 21L14 10" stroke="#e8d9b0" stroke-width="2.2" stroke-linecap="round"/><path d="M8 17C5 12 9 3 21 3c0 12-9 16-13 14z" fill="#2fa455"/><ellipse cx="16" cy="8" rx="3.4" ry="2.6" transform="rotate(-45 16 8)" fill="#1747c4" stroke="#12b3c0" stroke-width="1.4"/>'},
  skin:{n:'Thick skin',t:'Its temper rises half as fast.',i:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="#8b838a" stroke="#3a0b22" stroke-width="1.4"/>'},
  feet:{n:'Quick feet',t:'A little faster, all the time.',i:'<path d="M4 17h12a4 4 0 0 0 4-4l-6-2-3-6H6z" fill="#e0205c"/><path d="M1 9h4M1 13h3" stroke="#0f8f8a" stroke-width="2" stroke-linecap="round"/>'},
  heavy:{n:'Second lunch',t:'Harder to push. You push harder.',i:'<ellipse cx="12" cy="14" rx="9" ry="7" fill="#8b838a"/><path d="M8 5h8l-1 3H9z" fill="#ffb21a"/>'},
- crack:{n:'Firecracker stick',t:'Perfect whacks drop a lit firework.',i:'<rect x="7" y="8" width="10" height="12" rx="2" fill="#c8102e"/><path d="M12 8c0-4 4-3 4-6" fill="none" stroke="#3a0b22" stroke-width="1.8"/><circle cx="16.5" cy="2.5" r="2" fill="#ffc531"/>'},
- peel:{n:'Banana habit',t:'Every whack drops a peel behind you.',i:'<path d="M12 4v8M12 12c-4 0-7 3-8 7 4 0 7-2 8-5 1 3 4 5 8 5-1-4-4-7-8-7z" fill="#ffd428" stroke="#8a6a10" stroke-width="1.3"/>'},
+ crack:{n:'Firecracker feather',t:'Perfect tickles drop a lit firework.',i:'<rect x="7" y="8" width="10" height="12" rx="2" fill="#c8102e"/><path d="M12 8c0-4 4-3 4-6" fill="none" stroke="#3a0b22" stroke-width="1.8"/><circle cx="16.5" cy="2.5" r="2" fill="#ffc531"/>'},
+ peel:{n:'Banana habit',t:'Every tickle drops a peel behind you.',i:'<path d="M12 4v8M12 12c-4 0-7 3-8 7 4 0 7-2 8-5 1 3 4 5 8 5-1-4-4-7-8-7z" fill="#ffd428" stroke="#8a6a10" stroke-width="1.3"/>'},
  mouse:{n:'Mouse in the pocket',t:'Rivals near you panic and slow down.',i:'<ellipse cx="13" cy="14" rx="7" ry="5" fill="#8a7a70"/><circle cx="7.5" cy="9.5" r="3" fill="#b89a90"/><path d="M19 15c3 0 3 4 1 5" fill="none" stroke="#b89a90" stroke-width="1.6"/>'},
  wind:{n:'Second chance',t:'Once a round, you bounce back.',i:'<path d="M12 20C4 14 3 10 5 7s6-2 7 1c1-3 5-4 7-1s1 7-7 13z" fill="#e0205c"/>'},
  coin:{n:'Lucky coin',t:'Three extra points every round.',i:'<circle cx="12" cy="12" r="8.5" fill="#ffb21a" stroke="#a85f08" stroke-width="1.6"/><path d="M9 8h6M9 11h6M9 8c5 0 5 5 0 5l5 4" fill="none" stroke="#a85f08" stroke-width="1.6"/>'}};
 const PKS=Object.keys(PERKS),pk=(e,k)=>e.pk?.[k]||0;
 const PEELS=[],GRABS={pot:1,crate:1,barrel:1,melon:1,brass:1,hay:1,sack:1,bomb:1,stool:1,plant:1,drumP:1,rock:1,coconut:1,wheel:1,cot:1,parasol:1,cart:1,bale:1};
 let peelG;
-/* temper: sooner or later it hits back */
+/* temper: sooner or later it tickles back */
 function anger(e,n){if(e.tan>0||e.out||e.rod>0)return;e.temper+=n*(pk(e,'skin')?.5:1);if(e.temper>=100)blow(e)}
 const away=o=>o.net||NET.guest&&o!=me;
 const near2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
@@ -38,14 +38,14 @@ const stepWaves=dt=>{for(const w of WAVES)if(w.t<=1){w.t+=dt*2.6;const s=w.r*(.2
 /* someone pushes, someone flies */
 function knockBy(o,by,ix,iz,vy){if(o.im>tNow)return;if(o.pad&&o!=me)return as(o,()=>knockBy(o,by,ix,iz,vy));if(away(o)){if(by&&!away(by))NET.hit(o,'k',by,ix,iz,vy);return}const h=(pk(o,'heavy')?.55:1)*((o==me||o.pad)&&mode=='roof'?.55:1)*(by&&pk(by,'heavy')?1.3:1);shove(o,ix*h,iz*h,vy*sqrt(tw.g)*(.6+.4*h));o.kby=by;o.kT=4;hangOn(o,ix,iz);if(o==me){emote(o,'ouch',.8);shake=max(shake,.6);trumpet(.16,1.25,.4)}}
 function hangOn(o,ix,iz){const R=o.m.R;if(R.hang<=0){R.hang=1.25;R.side=(ix*cos(o.th)-iz*sin(o.th))>0?-1:1}}
-/* ---- stick fights: a whack next to a rival lands on him ---- */
+/* ---- feather fights: tickle next to a rival and he gets it too ---- */
 function stickHit(e){
  const rch=(4.6+pk(e,'long')*3.6)*max(.8,tw.sc);let b=null,bd=rch;for(const o of E){if(o==e||o.out||o.idle||o.tan>0||abs(o.y-e.y)>3.5||o.sh>0||mode=='ball'&&o.team==e.team)continue;const d=hypot(o.x-e.x,o.z-e.z);if(d<bd){bd=d;b=o}}if(!b)return;
  b.sh=.9;if(away(b)){if(!away(e))NET.hit(b,'b',e)}else bonked(b,e);
  for(let k=0;k<9;k++)FX.emit(GLOW,(b.x+e.x)/2,b.y+4.4*tw.sc,(b.z+e.z)/2,rd(7),rd(5)+2,rd(7),.3,-.5,.35,'#ffe08a',1,5);
- if(e==me){stats.bonk=(stats.bonk||0)+1;tone(620,240,.09,.35,'square',0,900);toast('Bonk, '+b.name+'!',.6);RP.mark(1.2,'Bonk, '+b.name);emote(e,'laugh',.7)}else if(b!=me&&near2(b,me)<900)tone(560,220,.07,.12,'square',0,900)}
-function bonked(b,e){if(b.pad&&b!=me)return as(b,()=>bonked(b,e));const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)||1;b.boost=0;b.v*=.72;b.hoV*=1;hangOn(b,dx,dz);b.m.R.em={k:'ouch',t:0,d:.7};const s=2.6;b.x+=dx/d*.4;b.z+=dz/d*.4;b.ph=atan2(sin(b.ph)*b.v+dx/d*s,cos(b.ph)*b.v+dz/d*s);anger(b,b==me?6:26);
- if(b==me){tone(500,180,.1,.35,'square',0,800);toast(e.name+' hit you!',.7);shake=max(shake,.4)}}
+ if(e==me){stats.bonk=(stats.bonk||0)+1;for(let i=0;i<4;i++)tone(700+i*90,900+i*110,.05,.13,'triangle',i*.06);toast('Tickled '+b.name+'!',.6);RP.mark(1.2,'Tickled '+b.name);emote(e,'laugh',.7)}else if(b!=me&&near2(b,me)<900)tone(640,860,.07,.08,'triangle')}
+function bonked(b,e){if(b.pad&&b!=me)return as(b,()=>bonked(b,e));const dx=b.x-e.x,dz=b.z-e.z,d=hypot(dx,dz)||1;b.boost=0;b.v*=.72;b.hoV*=1;hangOn(b,dx,dz);b.m.R.em={k:'laugh',t:0,d:.9};const s=2.6;b.x+=dx/d*.4;b.z+=dz/d*.4;b.ph=atan2(sin(b.ph)*b.v+dx/d*s,cos(b.ph)*b.v+dz/d*s);anger(b,b==me?6:26);
+ if(b==me){for(let i=0;i<4;i++)tone(620-i*40,760-i*40,.06,.16,'triangle',i*.07);toast(e.name+' tickled you!',.7);shake=max(shake,.4)}}
 /* ---- trunk: use what you carry, or pick something up ---- */
 const reach=e=>{
  const sc=tw.sc,rc=(4.4+pk(e,'sticky')*3.2)*max(.75,sc),fx=e.x+sin(e.th)*3*sc,fz=e.z+cos(e.th)*3*sc;let b=null,bs=1e9;

@@ -69,7 +69,7 @@ kbd{font:700 14px Mukta,sans-serif;background:var(--ink);color:var(--ivory);bord
 </style>
 <main id="attract">
   <h1>Jumbo Grand Prix</h1>
-  <p id="sub">Quick, silly games with a new twist every time. One elephant, one stick, and it hits back.</p>
+  <p id="sub">Quick, silly games with a new twist every time. One elephant, one feather, and it tickles back.</p>
   <div id="where"><button class="ch" id="ride" disabled><b id="rideT">Play here</b><span id="rideS"></span></button><button class="ch two_" id="phones"><b id="phoT">Use phones as controllers</b><span id="phoS">This is the big screen. Up to four friends join with their phones</span></button><button class="ch two_" id="daily" disabled><b id="dyT">Today's mela</b><span id="dyS">Three games, the same for everyone</span></button></div>
   <div class="row"><button class="alt" id="bigs" hidden>Use a TV or computer</button><button class="alt" id="pickg" disabled>Pick a game</button><button class="alt" id="stable" disabled>The stable</button></div>
   <div id="load"><div id="bar"></div></div>
@@ -242,7 +242,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{touch-action:
   <div id="toast" class="big" role="status"></div>
   <p id="ff" class="chip"></p><div id="low"><p id="how" class="chip"></p><p id="hint" class="chip"></p>
     <div id="dash"><div id="slotw"><button id="slot" class="chip" aria-label="No item yet"></button><kbd id="sk">E</kbd></div><div id="bars" class="chip"><span>Boost</span><div class="bar" id="boost"><u></u><i></i></div><span>Temper</span><div class="bar" id="temper"><i></i></div></div></div>
-    <div id="touch"><i id="stz"></i><i id="twz"></i><div id="stk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 5v14L5.5 12z"/></svg><b>Skid</b><svg viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z"/></svg><i id="stn"></i></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="61" class="t"/><circle cx="70" cy="70" r="61" class="g" pathLength="100"/><circle cx="70" cy="70" r="61" id="twr" pathLength="100"/></svg><span id="twl">Whack</span></button></div></div>
+    <div id="touch"><i id="stz"></i><i id="twz"></i><div id="stk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 5v14L5.5 12z"/></svg><b>Skid</b><svg viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z"/></svg><i id="stn"></i></div><div><button id="tj">Jump</button><button id="tu" aria-label="Trunk"></button><button id="tw"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="61" class="t"/><circle cx="70" cy="70" r="61" class="g" pathLength="100"/><circle cx="70" cy="70" r="61" id="twr" pathLength="100"/></svg><span id="twl">Tickle</span></button></div></div>
   </div>
 </div>
 
@@ -274,7 +274,7 @@ const POCKET=!BIG&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width
 {const q=i=>document.getElementById(i);q('rideT').textContent=POCKET?'Play':'Play on this computer';q('rideS').textContent='Loading the elephants';q('phones').disabled=true;if(POCKET){document.body.classList.add('pocket');q('phoT').textContent='Play with friends';q('phoS').textContent='Everyone on their own phone';q('bigs').hidden=false;q('bigs').onclick=toPad}}
 /* a phone that scans the code only needs the controller */
 /* loading: one file after the other, each asked for again when it fails, so nothing ever runs without the file before it */
-const V_='?v=12282305',WAIT=[400,1200,3000,6000],q_=i=>document.getElementById(i);let gone=0;
+const V_='?v=12291008',WAIT=[400,1200,3000,6000],q_=i=>document.getElementById(i);let gone=0;
 /* what each kind of page needs. A list in a list is one bundle: its own name first, then the files inside it (js/ is for working on the game) */
 const SRC={
  game:["js/three.min.js","a/models.js",["b/game.js","js/steady.js","js/core.js","js/rider.js","js/actors.js","js/world.js","js/solid.js","js/cloth.js","js/town.js","js/audio.js","js/fx.js","js/store.js","js/qr.js","js/link.js","js/face.js","js/selfie.js","js/net.js","js/cast.js","js/pads.js","js/face3.js","js/modes.js","js/moves.js","js/beasts.js","js/mug.js","js/brief.js","js/ward.js","js/daily.js","js/replay.js","js/show.js","js/game.js"]],

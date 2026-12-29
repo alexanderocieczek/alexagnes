@@ -23,10 +23,10 @@ const WARD=(()=>{
   {id:'blue',s:'coat',n:'Blue elephant',c:350,t:'#a9cbff',bright:1.9},
   {id:'gold',s:'coat',n:'Golden elephant',c:900,t:'#ffcf6a',gold:1,bright:2.3},
   {id:'fish',s:'stick',n:'A large fish',c:90,m:()=>{const g=G_([[sp(.2),std('#7ab0c8',{metalness:.5,roughness:.25}),[0,-.9,0],[0,0,0],[.55,2.3,.95]],[co(.2,.34,4),std('#5a90b0',{metalness:.4,roughness:.3}),[0,-1.46,0],[0,0,0],[.35,1,1.2]],[sp(.035),std('#111'),[.1,-.62,.07]],[sp(.035),std('#111'),[-.1,-.62,.07]]]);return g}},
-  {id:'spoon',s:'stick',n:'Kitchen spoon',c:120,m:()=>G_([[cy(.028,.034,1.1,10),std('#b5804a'),[0,-.55,0]],[sp(.17),std('#b5804a'),[0,-1.2,0],[0,0,0],[1,1.35,.4]]])},
+  {id:'spoon',s:'stick',n:'Feather duster',c:120,m:()=>G_([[cy(.028,.034,.9,10),std('#b5804a'),[0,-.42,0]],...[...Array(26)].map((_,i)=>[sp(.12),std(['#ff5fa2','#ffc53a','#ff8a5c'][i%3],{roughness:.95}),[Math.sin(i*2.4)*.15,-.88-i*.028,Math.cos(i*2.4)*.15],[Math.cos(i*2.4)*.5,0,-Math.sin(i*2.4)*.5],[.62,1.35,.62]])])},
   {id:'brolly',s:'stick',n:'Umbrella',c:200,m:()=>G_([[cy(.02,.02,1.4,8),std('#5a3018'),[0,-.6,0]],...[...Array(8)].map((_,i)=>[new T.CylinderGeometry(.03,.62,.32,1,1,true,i*PI/4,PI/4+.02),std(i%2?'#fff1d6':'#e0205c',{side:T.DoubleSide}),[0,-1.3,0],[PI,0,0]])])},
   {id:'petals',s:'trail',n:'Petal trail',c:90},{id:'bubbles',s:'trail',n:'Bubble trail',c:160},{id:'sparks',s:'trail',n:'Spark trail',c:240},{id:'holi',s:'trail',n:'Holi trail',c:320}];
- const by=Object.fromEntries(L.map(i=>[i.id,i])),SL_={hat:'Rider hat',eyes:'Glasses',top:'On the head',cloth:'Cloth',coat:'Skin',stick:'Stick',trail:'Trail'};
+ const by=Object.fromEntries(L.map(i=>[i.id,i])),SL_={hat:'Rider hat',eyes:'Glasses',top:'On the head',cloth:'Cloth',coat:'Skin',stick:'Tickler',trail:'Trail'};
  let own=store.get('own',[]),on=store.get('on',{}),coins=store.get('coins',0),tries=null,tT=0;
  const cur=()=>({...on,...(tries||{})});
  /* the look as a short code, so friends can see it */
@@ -36,7 +36,7 @@ const WARD=(()=>{
   for(const g of m.wear||[])g.parent?.remove(g);m.wear=[];m.spin=[];const put=(g,b,B)=>{const r=B[b].userData.r;g.position.set(-r[0],-r[1],-r[2]);B[b].add(g);m.wear.push(g);g.traverse(o=>{if(o.name=='spin')m.spin.push(o)})};
   if(by[w.hat]){const g=by[w.hat].m();m.R.hat.add(g);m.wear.push(g);g.traverse(o=>{if(o.name=='spin')m.spin.push(o)})}
   for(const s of ['eyes','top'])if(by[w[s]])put(by[w[s]].m(),'head',m.B);
-  for(const [st,k] of [[m.stick,1],[m.stick2,1.15]]){const it=by[w.stick];st.geometry=it?EMPTY:stickG;if(it){const g=it.m();g.scale.setScalar(k);st.add(g);m.wear.push(g)}}
+  for(const [st,k] of [[m.stick,1],[m.stick2,1.15]]){const it=by[w.stick];st.geometry=it?EMPTY:stickG;st.quill.visible=!it;if(it){const g=it.m();g.scale.setScalar(k);st.add(g);m.wear.push(g)}}
   m.look=JSON.stringify(w)}
  const EMPTY=new T.BufferGeometry();EMPTY.setAttribute('position',new T.Float32BufferAttribute([0,0,0],3));
  function trail(e,k,dt){if(!k||e.v<9||e.air&&k!='sparks')return;const x=e.x-sin(e.th)*2,z=e.z-cos(e.th)*2,y=e.y+1;if(k=='petals'&&random()<.7)FX.emit(PETAL,x+rd(1.4),y+random()*2,z+rd(1.4),rd(2),1+random()*2,rd(2),.17,0,2.2,random()<.5?'#ff4a8a':'#ffb01a',1,2.5,1);if(k=='bubbles'&&random()<.5)FX.emit(DROP,x+rd(1.2),y+random()*2,z+rd(1.2),rd(1),1.4+random(),rd(1),.16+random()*.22,.3,2.2,'#bfe8f4',.5,-.6,.8);if(k=='sparks')for(let i=0;i<2;i++)FX.emit(GLOW,x+rd(1),e.y+.4,z+rd(1),rd(3),2+random()*4,rd(3),.32,-.6,.6,i?'#ffd23c':'#ff7a2a',1,9);if(k=='holi'&&random()<.8)FX.emit(SMOKE,x+rd(.8),y,z+rd(.8),rd(1.5),1+random(),rd(1.5),.8,2.4,1.5,CLR[floor(tNow*3)%6],.6)}
@@ -55,7 +55,7 @@ const WARD=(()=>{
 
 /* ---------- three small tasks a day ---------- */
 const DAY=floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-const TASKS=[['bits',250,n=>`Break ${n} things in one round`],['bill',1000000,n=>`Run up a bill of ${money(n)}`],['dist',140,n=>`Throw your rider ${n} m`],['goals',2,n=>`Score ${n} goals in one match`],['pass',3,n=>`Pass the firework ${n} times`],['tan',1,()=>'Make your elephant hit back'],['trick',2,n=>`Do ${n} air spins in one round`],['perf',4,n=>`Land ${n} perfect whacks in a row`],['win',1,()=>'Come first in any round'],['com',5,n=>`Reach damage ×${n}`],['mela',1,()=>'Finish a full mela']];
+const TASKS=[['bits',250,n=>`Break ${n} things in one round`],['bill',1000000,n=>`Run up a bill of ${money(n)}`],['dist',140,n=>`Throw your rider ${n} m`],['goals',2,n=>`Score ${n} goals in one match`],['pass',3,n=>`Pass the firework ${n} times`],['tan',1,()=>'Make your elephant tickle back'],['trick',2,n=>`Do ${n} air spins in one round`],['perf',4,n=>`Land ${n} perfect tickles in a row`],['win',1,()=>'Come first in any round'],['com',5,n=>`Reach damage ×${n}`],['mela',1,()=>'Finish a full mela']];
 const today=(()=>{const r=rng(DAY),s=store.get('tasks',{});if(s.d==DAY)return s;const l=[...TASKS.keys()],o=[];while(o.length<3)o.push(l.splice(floor(r()*l.length),1)[0]);return {d:DAY,l:o,k:[0,0,0]}})();
 function taskCheck(v){const out=[];today.l.forEach((i,j)=>{const [k,n,f]=TASKS[i];if(!today.k[j]&&(v[k]||0)>=n){today.k[j]=1;out.push(f(n))}});if(out.length){store.set('tasks',today);WARD.earn(80*out.length)}return out}
 const taskList=()=>today.l.map((i,j)=>`<li class="${today.k[j]?'ok':''}">${TASKS[i][2](TASKS[i][1])}</li>`).join('');

@@ -15,6 +15,8 @@ const cheer=(d=2,v=.12)=>{hiss(d,v,900,'bandpass',0,1500);for(let i=0;i<9;i++)to
 const moo=()=>{tone(170,120,.9,.22,'sawtooth',0,420);tone(172,118,.9,.14,'square',.02,700)};
 const smashS=()=>{hiss(.22,.4,2600);hiss(.12,.3,700);for(let i=0;i<4;i++)tone(900+random()*1500,500+random()*600,.07,.09,'triangle',random()*.12)};
 /* dholak strokes */
+/* a feather: three quick swishes, and somebody very big who giggles */
+const tickleS=(v=1)=>{for(let i=0;i<3;i++)hiss(.06,.26*v,2600+i*600,'bandpass',i*.075,5200);for(let i=0;i<4;i++)tone(300+i*46,430+i*62,.06,.15*v,'triangle',.05+i*.078)};
 const dha=(t,v=1)=>{tone(74,128,.09,.5*v,'sine',t);tone(128,82,.22,.34*v,'sine',t+.06);na(t,v*.7)},ge=(t,v=1)=>{tone(78,120,.1,.42*v,'sine',t);tone(118,84,.16,.25*v,'sine',t+.07)},na=(t,v=1)=>{tone(392,386,.13,.15*v,'triangle',t);tone(788,780,.07,.07*v,'sine',t);hiss(.018,.12*v,3400,'bandpass',t)},ka=(t,v=1)=>hiss(.035,.15*v,1500,'bandpass',t);
 function reed(n,n0,d,t,v){const w=AC.currentTime+t,g=AC.createGain(),f=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain(),hz=k=>293.66*2**(k/12);f.type='bandpass';f.frequency.value=1350;f.Q.value=1.1;l.frequency.value=5.6;lg.gain.setValueAtTime(0,w);lg.gain.linearRampToValueAtTime(5,w+min(d,.35));l.connect(lg);
  for(const [k,a] of [[1,1],[1.003,.7],[2,.25]]){const o=AC.createOscillator(),q=AC.createGain();q.gain.value=a;o.type='sawtooth';o.frequency.setValueAtTime(hz(n0)*k,w);o.frequency.exponentialRampToValueAtTime(hz(n)*k,w+min(.09,d*.4));lg.connect(o.frequency);o.connect(q);q.connect(g);o.start(w);o.stop(w+d+.05)}
